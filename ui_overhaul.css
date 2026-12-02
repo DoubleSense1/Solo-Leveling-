@@ -4144,7 +4144,7 @@ body.font-xl .nav-btn {
 }
 
 .scene-banner.has-jpg-bg > svg {
-  opacity: 0 !important;
+  display: none !important;
   pointer-events: none !important;
 }
 
@@ -4169,7 +4169,6 @@ body.font-xl .nav-btn {
 }
 
 .scene-banner.has-jpg-bg > *:not(.sl-banner-img):not(.sl-banner-shade):not(svg) {
-  position: relative !important;
   z-index: 2 !important;
 }
 
@@ -4222,4 +4221,81 @@ body.font-xl .nav-btn {
   font-size: 11.5px;
   color: #e2e8f0;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+}
+
+
+/* ==========================================
+   МЕГА-ПАТЧ СТАБИЛЬНОСТИ (v0.9.7):
+   1. ЧИТАЕМЫЙ ТЕКСТ НА ВСЕХ 15 JPG-БАННЕРАХ
+   2. НЕ ОБРЕЗАЕТСЯ ИМЯ ГЕРОЯ В ВЕРХНЕЙ ШАПКЕ HUD
+   3. БЕЗ КОНФЛИКТА ЛИПКОЙ ШАПКИ В КОМПАКТНОМ БОЮ 3.5
+   ========================================== */
+
+/* Текст внутри .scene-banner всегда чёткий и виден поверх JPG */
+.scene-banner.has-jpg-bg {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  min-height: 138px !important;
+  padding: 11px 13px !important;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.92);
+}
+
+.scene-banner.has-jpg-bg > *:not(.sl-banner-img):not(.sl-banner-shade):not(svg) {
+  z-index: 2 !important;
+}
+
+/* В компактном бою 3.5 текст баннера не обрезается */
+.c35-combat-screen .scene-banner.has-jpg-bg {
+  min-height: 50px !important;
+  max-height: 60px !important;
+  padding: 6px 10px !important;
+  flex-direction: row !important;
+  align-items: center !important;
+}
+
+/* Компактные иконки в верхней строке HUD, чтобы Имя Героя ("Санжа Ур.1") не сжималось в "..." */
+.hud-row-1 {
+  gap: 4px !important;
+  flex-wrap: nowrap !important;
+}
+
+.hud-hero-btn {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  padding: 5px 8px !important;
+  font-size: 13px !important;
+  gap: 5px !important;
+}
+
+.hud-time {
+  padding: 5px 6px !important;
+  font-size: 11px !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
+}
+
+.hud-audio-btn,
+.hud-dock-btn,
+.hud-bell-btn,
+.hud-menu-btn {
+  min-width: 31px !important;
+  width: 31px !important;
+  height: 32px !important;
+  padding: 0 !important;
+  font-size: 14px !important;
+  flex-shrink: 0 !important;
+}
+
+/* В Компактном Бою 3.5 липкая шапка не дублирует верх экрана */
+.c35-combat-screen .combat-sticky-hud.csh-smart:not(.csh-visible) {
+  display: none !important;
+}
+
+/* Строка поиска с кнопкой сброса в Золотом Магазине */
+.gshop-search-row {
+  display: flex;
+  gap: 6px;
+  align-items: center;
 }
