@@ -3333,3 +3333,893 @@ body.font-xl .nav-btn {
 }
 
 .sfx-pad-btn:active { transform: scale(0.94); filter: brightness(1.2); }
+
+
+/* ==========================================
+   ЭТАП 1 (v0.9.0): ФИКС 7-Й ВКЛАДКИ «⚖️ ПУТЬ»,
+   ИНТЕРАКТИВНАЯ КНОПКА КАРМЫ И ДУХОВНЫЕ КОМПАНЬОНЫ
+   ========================================== */
+
+/* Гарантируем, что все 7 кнопок нижней навигации влезают идеально без пустот */
+.bottom-nav {
+  display: grid !important;
+  grid-template-columns: repeat(7, minmax(0, 1fr)) !important;
+  gap: 2px !important;
+  padding: 4px 2px 6px 2px !important;
+}
+
+.bottom-nav .nav-btn {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 4px 1px !important;
+  font-size: 9.5px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+.bottom-nav .nav-btn .nav-ico {
+  font-size: 19px !important;
+  line-height: 1.1 !important;
+}
+
+/* Интерактивная плашка-кнопка статуса Кармы */
+.karma-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(56, 189, 248, 0.42);
+  background: linear-gradient(145deg, rgba(16, 30, 58, 0.94), rgba(10, 18, 38, 0.97));
+  color: #f8fafc;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+
+.karma-pill-btn:active { transform: scale(0.97); filter: brightness(1.15); }
+.karma-pill-btn.kp-saint   { border-color: #fde047; background: linear-gradient(145deg, rgba(14, 74, 88, 0.92), rgba(56, 46, 12, 0.94)); color: #fef9c3; }
+.karma-pill-btn.kp-hero    { border-color: #34d399; background: linear-gradient(145deg, rgba(6, 78, 59, 0.92), rgba(12, 42, 68, 0.96)); color: #ecfdf5; }
+.karma-pill-btn.kp-neutral { border-color: #38bdf8; background: linear-gradient(145deg, rgba(18, 38, 72, 0.92), rgba(15, 23, 42, 0.96)); color: #e0f2fe; }
+.karma-pill-btn.kp-shadow  { border-color: #c084fc; background: linear-gradient(145deg, rgba(58, 20, 86, 0.92), rgba(18, 12, 36, 0.96)); color: #f3e8ff; }
+.karma-pill-btn.kp-villain { border-color: #f43f5e; background: linear-gradient(145deg, rgba(96, 12, 34, 0.94), rgba(32, 10, 26, 0.97)); color: #ffe4e6; }
+
+/* Модалка Кармы (по полочкам) */
+.karma-hero-banner {
+  padding: 13px;
+  border-radius: 15px;
+  text-align: center;
+  border: 2px solid rgba(56, 189, 248, 0.55);
+  background: linear-gradient(155deg, rgba(14, 34, 68, 0.95), rgba(18, 16, 42, 0.98));
+}
+
+.karma-hero-banner.kp-saint   { border-color: #fde047; background: linear-gradient(155deg, rgba(16, 78, 92, 0.94), rgba(74, 52, 12, 0.95)); }
+.karma-hero-banner.kp-hero    { border-color: #34d399; background: linear-gradient(155deg, rgba(6, 78, 59, 0.94), rgba(10, 34, 58, 0.96)); }
+.karma-hero-banner.kp-shadow  { border-color: #c084fc; background: linear-gradient(155deg, rgba(58, 18, 86, 0.94), rgba(20, 12, 38, 0.97)); }
+.karma-hero-banner.kp-villain { border-color: #fb7185; background: linear-gradient(155deg, rgba(108, 12, 34, 0.95), rgba(34, 10, 24, 0.98)); }
+
+.karma-tier-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  background: rgba(10, 18, 36, 0.72);
+  font-size: 11.5px;
+}
+
+.karma-tier-row.is-cur {
+  border-color: #fde047;
+  background: rgba(251, 191, 36, 0.16);
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.22);
+}
+
+.city-after-food-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+
+/* ==========================================
+   ЭТАП 2 (v0.9.1): 4-ЭТАПНАЯ НОВАЯ ИГРА (ПРОИСХОЖДЕНИЕ),
+   РАСШИРЕННЫЕ СТАТЫ (AGI/PER) И СКРЫТЫЕ КЛАДЫ ВО ВРАТАХ
+   ========================================== */
+
+.cw-steps-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 5px;
+}
+
+.cw-step-pill {
+  padding: 6px 4px;
+  border-radius: 9px;
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 800;
+  background: rgba(15, 23, 42, 0.84);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #94a3b8;
+}
+
+.cw-step-pill.cw-active {
+  border-color: #38bdf8;
+  background: linear-gradient(155deg, rgba(2, 132, 199, 0.45), rgba(14, 34, 72, 0.94));
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.30);
+}
+
+.cw-step-pill.cw-done {
+  border-color: #34d399;
+  background: rgba(5, 150, 105, 0.26);
+  color: #a7f3d0;
+}
+
+.cw-choice-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 11px 12px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(56, 189, 248, 0.26);
+  background: linear-gradient(160deg, rgba(16, 30, 58, 0.92), rgba(8, 16, 34, 0.97));
+  color: #f8fafc;
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.cw-choice-card:active { transform: scale(0.975); }
+
+.cw-choice-card.selected {
+  border-color: #fde047;
+  background: linear-gradient(160deg, rgba(64, 42, 12, 0.88), rgba(20, 22, 48, 0.96));
+  box-shadow: 0 0 18px rgba(251, 191, 36, 0.32);
+}
+
+.cw-name-presets {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.cw-stat-alloc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(12, 24, 48, 0.88);
+  border: 1.5px solid rgba(56, 189, 248, 0.24);
+}
+
+.cw-stat-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.profile-origin-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(251, 191, 36, 0.52);
+  background: linear-gradient(155deg, rgba(50, 34, 12, 0.88), rgba(14, 22, 44, 0.96));
+}
+
+.derived-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+}
+
+.derived-stat-cell {
+  padding: 8px 9px;
+  border-radius: 10px;
+  background: rgba(8, 18, 38, 0.84);
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  font-size: 11.5px;
+}
+
+.gate-treasure-box {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 13px;
+  border-radius: 14px;
+  border: 2px solid #fde047;
+  background: linear-gradient(155deg, rgba(78, 52, 10, 0.92), rgba(34, 18, 62, 0.96));
+  box-shadow: 0 0 22px rgba(251, 191, 36, 0.34);
+}
+
+
+/* ==========================================
+   ЭТАП 3 (v0.9.2): ЗОЛОТОЙ МАГАЗИН СИСТЕМЫ (120 ПРЕДМЕТОВ)
+   И 7-ДНЕВНЫЙ АУКЦИОН ИГРОКА (БЕЗ ПРЯМОЙ ПРОДАЖИ ЗА ВОНЫ)
+   ========================================== */
+
+.gshop-hero-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 13px;
+  border-radius: 15px;
+  border: 2px solid rgba(251, 191, 36, 0.72);
+  background: linear-gradient(150deg, rgba(72, 46, 8, 0.94), rgba(22, 16, 48, 0.97));
+  box-shadow: 0 6px 22px rgba(245, 158, 11, 0.24);
+}
+
+.gshop-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.gshop-cat-grid .chip {
+  padding: 7px 4px !important;
+  font-size: 11px !important;
+  text-align: center !important;
+}
+
+.gshop-rank-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.gshop-rank-row .chip {
+  padding: 5px 2px !important;
+  font-size: 11px !important;
+  text-align: center !important;
+}
+
+.gshop-item-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(251, 191, 36, 0.34);
+  background: linear-gradient(160deg, rgba(22, 28, 54, 0.94), rgba(10, 14, 30, 0.98));
+}
+
+.gshop-item-card.gs-r-S {
+  border-color: rgba(251, 191, 36, 0.72);
+  background: linear-gradient(160deg, rgba(56, 36, 12, 0.90), rgba(16, 16, 36, 0.98));
+}
+
+.gshop-item-card.gs-r-SS {
+  border-color: rgba(192, 132, 252, 0.85);
+  background: linear-gradient(160deg, rgba(64, 18, 92, 0.92), rgba(20, 12, 42, 0.98));
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.25);
+}
+
+.gshop-item-card.gs-equipped {
+  border-color: #34d399;
+  box-shadow: 0 0 16px rgba(16, 185, 129, 0.28);
+}
+
+.auc-lot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 12px 13px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(251, 191, 36, 0.52);
+  background: linear-gradient(160deg, rgba(46, 32, 12, 0.90), rgba(14, 18, 38, 0.97));
+}
+
+.auc-lot-card.auc-sold {
+  border-color: #34d399;
+  background: linear-gradient(160deg, rgba(6, 62, 48, 0.92), rgba(10, 22, 38, 0.97));
+  box-shadow: 0 0 18px rgba(16, 185, 129, 0.32);
+}
+
+.auc-lot-card.auc-expired {
+  border-color: rgba(244, 63, 94, 0.65);
+  background: linear-gradient(160deg, rgba(64, 14, 28, 0.88), rgba(18, 12, 24, 0.96));
+}
+
+.gshop-pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gshop-slot-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+.gshop-slot-pill {
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(8, 18, 38, 0.86);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+  font-size: 11px;
+}
+
+
+/* ==========================================
+   ЭТАП 4 (v0.9.3): АССОЦИАЦИЯ ОХОТНИКОВ КОРЕИ (50 БОЙЦОВ),
+   МИРОВАЯ АССОЦИАЦИЯ (60 БОЙЦОВ) И СИСТЕМА РОЗЫСКА (0-3 УР.)
+   ========================================== */
+
+.wanted-strip-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 2px solid #f59e0b;
+  background: linear-gradient(145deg, rgba(84, 48, 8, 0.94), rgba(28, 16, 36, 0.97));
+  color: #fef08a;
+  font-size: 12.5px;
+  font-weight: 900;
+  cursor: pointer;
+  text-align: left;
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.28);
+}
+
+.wanted-strip-btn:active { transform: scale(0.97); }
+
+.wanted-strip-btn.wl-2 {
+  border-color: #fb923c;
+  background: linear-gradient(145deg, rgba(114, 38, 12, 0.95), rgba(34, 12, 26, 0.98));
+  color: #ffedd5;
+  box-shadow: 0 0 18px rgba(249, 115, 22, 0.36);
+}
+
+.wanted-strip-btn.wl-3 {
+  border-color: #fb7185;
+  background: linear-gradient(145deg, rgba(128, 12, 34, 0.96), rgba(38, 8, 28, 0.98));
+  color: #ffe4e6;
+  box-shadow: 0 0 24px rgba(244, 63, 94, 0.50);
+}
+
+.assoc-hq-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px;
+  border-radius: 15px;
+  border: 2px solid rgba(56, 189, 248, 0.65);
+  background: linear-gradient(155deg, rgba(12, 38, 76, 0.95), rgba(14, 18, 42, 0.98));
+  box-shadow: 0 6px 22px rgba(14, 165, 233, 0.22);
+}
+
+.assoc-hq-banner.is-world {
+  border-color: rgba(251, 191, 36, 0.85);
+  background: linear-gradient(155deg, rgba(64, 34, 12, 0.95), rgba(26, 14, 52, 0.98));
+  box-shadow: 0 6px 24px rgba(245, 158, 11, 0.28);
+}
+
+.assoc-hq-banner.is-fallen {
+  border-color: rgba(16, 185, 129, 0.72);
+  background: linear-gradient(155deg, rgba(8, 52, 42, 0.92), rgba(14, 18, 32, 0.97));
+}
+
+.wanted-stars-box {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 16px;
+}
+
+.assoc-wave-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.assoc-wave-pill {
+  padding: 5px 2px;
+  border-radius: 7px;
+  text-align: center;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  color: #94a3b8;
+}
+
+.assoc-wave-pill.aw-done {
+  border-color: #34d399;
+  background: rgba(5, 150, 105, 0.28);
+  color: #a7f3d0;
+}
+
+.assoc-wave-pill.aw-cur {
+  border-color: #fb7185;
+  background: rgba(225, 29, 72, 0.36);
+  color: #ffe4e6;
+}
+
+.assoc-roster-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: rgba(8, 18, 38, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.20);
+  font-size: 11.5px;
+}
+
+.assoc-roster-row.is-dead {
+  opacity: 0.42;
+  text-decoration: line-through;
+  border-color: rgba(244, 63, 94, 0.30);
+}
+
+.assoc-roster-row.is-boss {
+  border-color: rgba(251, 191, 36, 0.65);
+  background: rgba(58, 36, 10, 0.45);
+}
+
+
+/* ==========================================
+   ЭТАП 5 (v0.9.4): БАНДЫ 2.0 (10 УРОВНЕЙ), ИНТЕРАКТИВНАЯ КАРТА РАЙОНОВ,
+   ЗАСАДА НА ЗЕВАК У ВРАТ, ДОБИТЬ/ОГРАБИТЬ И КАРМА NPC
+   ========================================== */
+
+.gang-lvl-card {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(251, 191, 36, 0.58);
+  background: linear-gradient(155deg, rgba(64, 34, 16, 0.92), rgba(24, 12, 42, 0.97));
+}
+
+.gang-cap-pills {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+}
+
+.gang-cap-pill {
+  text-align: center;
+  padding: 5px 4px;
+  border-radius: 9px;
+  background: rgba(8, 12, 28, 0.72);
+  border: 1px solid rgba(251, 191, 36, 0.30);
+  font-size: 10.5px;
+}
+
+.gang-cap-pill b {
+  display: block;
+  font-size: 13px;
+  color: #fde047;
+}
+
+/* Интерактивная тактическая карта 8 районов Сеула */
+.seoul-turf-map {
+  position: relative;
+  width: 100%;
+  height: 278px;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 2px solid rgba(244, 63, 94, 0.55);
+  background: radial-gradient(circle at 50% 45%, rgba(28, 22, 54, 0.96), rgba(9, 10, 22, 0.99));
+  box-shadow: inset 0 0 32px rgba(0, 0, 0, 0.78), 0 6px 20px rgba(0, 0, 0, 0.45);
+}
+
+.seoul-turf-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@keyframes turfPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.75); }
+  50%      { box-shadow: 0 0 0 9px rgba(244, 63, 94, 0); }
+}
+
+.turf-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 5px 7px;
+  min-width: 72px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(148, 163, 184, 0.45);
+  background: rgba(15, 20, 38, 0.93);
+  color: #e2e8f0;
+  font-size: 10px;
+  font-weight: 900;
+  cursor: pointer;
+  z-index: 4;
+  transition: transform 0.12s ease, border-color 0.16s ease;
+}
+
+.turf-node:active { transform: translate(-50%, -50%) scale(0.93); }
+
+.turf-node.tn-owned {
+  border-color: #c084fc;
+  background: linear-gradient(155deg, rgba(88, 28, 135, 0.95), rgba(30, 14, 58, 0.97));
+  color: #f3e8ff;
+  box-shadow: 0 0 12px rgba(168, 85, 247, 0.48);
+}
+
+.turf-node.tn-event {
+  border-color: #fde047;
+  background: linear-gradient(155deg, rgba(161, 98, 7, 0.95), rgba(64, 24, 16, 0.97));
+  color: #fef9c3;
+  z-index: 6;
+}
+
+.turf-node.tn-war {
+  border-color: #fb7185;
+  background: linear-gradient(155deg, rgba(190, 18, 60, 0.96), rgba(76, 5, 25, 0.98));
+  color: #fff1f2;
+  animation: turfPulse 1.5s infinite;
+  z-index: 7;
+}
+
+.turf-node.tn-selected {
+  border-width: 2.5px;
+  border-color: #38bdf8;
+  box-shadow: 0 0 16px rgba(56, 189, 248, 0.65);
+  z-index: 8;
+}
+
+.turf-node-rank {
+  font-size: 9px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.45);
+  color: #fde68a;
+}
+
+.turf-event-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(251, 191, 36, 0.72);
+  background: linear-gradient(155deg, rgba(64, 38, 12, 0.92), rgba(22, 14, 40, 0.97));
+}
+
+.npc-karma-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-size: 10.5px;
+  font-weight: 900;
+}
+
+.npc-karma-chip.nk-good {
+  background: rgba(16, 185, 129, 0.22);
+  border: 1px solid #34d399;
+  color: #a7f3d0;
+}
+
+.npc-karma-chip.nk-neut {
+  background: rgba(56, 189, 248, 0.20);
+  border: 1px solid #38bdf8;
+  color: #bae6fd;
+}
+
+.npc-karma-chip.nk-dark {
+  background: rgba(244, 63, 94, 0.24);
+  border: 1px solid #fb7185;
+  color: #fecdd3;
+}
+
+
+/* ==========================================
+   ОБНОВЛЕНИЕ (v0.9.5): КОМПАКТНЫЙ БОЙ 3.5 БЕЗ СКРОЛЛА,
+   ПРЕДАТЕЛЬСТВО РАНДОМОВ И ТЮРЬМА АССОЦИАЦИИ (100 МЕХАНИК)
+   ========================================== */
+
+/* --- КОМПАКТНЫЙ БОЙ 3.5 (ВРАГ + КНОПКИ СРАЗУ НА ПЕРВОМ ЭКРАНЕ БЕЗ СКРОЛЛА!) --- */
+.c35-combat-screen .scene-banner {
+  min-height: 46px !important;
+  max-height: 54px !important;
+  padding: 6px 10px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  overflow: hidden !important;
+}
+
+.c35-combat-screen .main-content {
+  padding: 8px 9px 26px 9px !important;
+  gap: 7px !important;
+}
+
+.c35-combat-screen .sys-panel.pad {
+  padding: 10px !important;
+  gap: 7px !important;
+}
+
+.c35-combat-screen .combat-enemy-card {
+  padding: 9px 10px !important;
+  gap: 5px !important;
+}
+
+.c35-combat-screen .combat-tile {
+  min-height: 50px !important;
+  padding: 7px 10px !important;
+}
+
+.c35-combat-screen .combat-tile-main {
+  font-size: 13.5px !important;
+}
+
+.c35-combat-screen .c3-skill-btn {
+  min-height: 48px !important;
+  padding: 7px 10px !important;
+}
+
+.c35-combat-screen .combat-deck {
+  gap: 7px !important;
+}
+
+.c35-hero-compact-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  padding: 7px 9px;
+  border-radius: 11px;
+  background: rgba(8, 18, 38, 0.90);
+  border: 1.5px solid rgba(56, 189, 248, 0.35);
+}
+
+.c35-drawer-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 5px;
+  margin-top: 2px;
+}
+
+.c35-drawer-tabs .chip {
+  padding: 6px 4px !important;
+  font-size: 11px !important;
+  text-align: center !important;
+}
+
+.c35-drawer-hidden {
+  display: none !important;
+}
+
+/* --- ТЮРЬМА АССОЦИАЦИИ («ТАРТАР-СЕУЛ») --- */
+.prison-nav-locked {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+}
+
+.prison-hero-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px;
+  border-radius: 16px;
+  border: 2px solid #f43f5e;
+  background: linear-gradient(155deg, rgba(64, 14, 24, 0.96), rgba(16, 18, 30, 0.98));
+  box-shadow: 0 6px 24px rgba(244, 63, 94, 0.28);
+}
+
+.prison-meters-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.prison-meter-box {
+  padding: 7px 6px;
+  border-radius: 10px;
+  text-align: center;
+  background: rgba(8, 12, 24, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  font-size: 10.5px;
+}
+
+.prison-meter-box b {
+  display: block;
+  font-size: 14px;
+  margin-top: 2px;
+}
+
+.prison-subtabs {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+}
+
+.prison-subtabs .chip {
+  padding: 7px 2px !important;
+  font-size: 10px !important;
+  text-align: center !important;
+}
+
+.prison-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 11px 12px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(148, 163, 184, 0.30);
+  background: linear-gradient(160deg, rgba(22, 26, 42, 0.94), rgba(10, 12, 22, 0.98));
+}
+
+.prison-card.pc-gold {
+  border-color: rgba(251, 191, 36, 0.65);
+  background: linear-gradient(160deg, rgba(58, 38, 12, 0.90), rgba(18, 14, 26, 0.98));
+}
+
+.prison-card.pc-danger {
+  border-color: rgba(244, 63, 94, 0.68);
+  background: linear-gradient(160deg, rgba(72, 14, 28, 0.90), rgba(20, 10, 20, 0.98));
+}
+
+.prison-card.pc-green {
+  border-color: rgba(52, 211, 153, 0.65);
+  background: linear-gradient(160deg, rgba(6, 54, 42, 0.90), rgba(10, 20, 32, 0.98));
+}
+
+/* Тюремная мини-игра взлома отмычкой */
+.lockpick-track {
+  position: relative;
+  height: 34px;
+  border-radius: 10px;
+  background: #090d1a;
+  border: 2px solid #f59e0b;
+  overflow: hidden;
+}
+
+.lockpick-sweet {
+  position: absolute;
+  top: 0; bottom: 0;
+  background: rgba(52, 211, 153, 0.55);
+  border-left: 2px solid #6ee7b7;
+  border-right: 2px solid #6ee7b7;
+}
+
+.lockpick-pin {
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 8px;
+  margin-left: -4px;
+  background: #fde047;
+  box-shadow: 0 0 12px #fde047;
+}
+
+.prison-100-chip {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(56, 189, 248, 0.14);
+  border: 1px solid rgba(56, 189, 248, 0.30);
+  color: #bae6fd;
+  margin: 2px;
+}
+
+.prison-100-chip.done {
+  background: rgba(16, 185, 129, 0.24);
+  border-color: #34d399;
+  color: #a7f3d0;
+}
+
+
+/* ==========================================
+   ОБНОВЛЕНИЕ (v0.9.6): НАСТОЯЩИЕ JPG-БАННЕРЫ ДЛЯ ВСЕХ 15 ЛОКАЦИЙ
+   (РАБОТАЕТ И ИЗ assets/, И ИЗ КОРНЯ, ПОВЕРХ СТАРЫХ SVG!)
+   ========================================== */
+
+.scene-banner {
+  position: relative !important;
+  overflow: hidden !important;
+}
+
+.scene-banner.has-jpg-bg > svg {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.sl-banner-img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  filter: brightness(0.86) contrast(1.06);
+}
+
+.sl-banner-shade {
+  position: absolute !important;
+  inset: 0 !important;
+  background: linear-gradient(180deg, rgba(6, 12, 26, 0.22) 0%, rgba(6, 12, 26, 0.50) 55%, rgba(5, 10, 22, 0.90) 100%) !important;
+  z-index: 1 !important;
+  pointer-events: none !important;
+}
+
+.scene-banner.has-jpg-bg > *:not(.sl-banner-img):not(.sl-banner-shade):not(svg) {
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+/* Компактные фото-баннеры для новых экранов (Путь, Казино, Арена, Монархи, Тюрьма, Ассоциация) */
+.sl-extra-banner {
+  position: relative;
+  width: 100%;
+  min-height: 118px;
+  border-radius: 15px;
+  overflow: hidden;
+  border: 1.5px solid rgba(56, 189, 248, 0.45);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.50);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 11px 13px;
+  background: #0a1428;
+}
+
+.sl-extra-banner.eb-compact {
+  min-height: 92px;
+  padding: 9px 11px;
+}
+
+.sl-extra-banner-content {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sl-extra-banner-tag {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.7px;
+  color: #fde68a;
+  text-transform: uppercase;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+}
+
+.sl-extra-banner-title {
+  font-size: 15.5px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.95);
+}
+
+.sl-extra-banner-sub {
+  font-size: 11.5px;
+  color: #e2e8f0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
+}
