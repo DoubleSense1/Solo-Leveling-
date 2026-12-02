@@ -382,6 +382,75 @@ SL.core.charWizard = {
     }
   },
 
+  // Построение гарантированного чистого забега (если движок использует нестандартный конструктор)
+  buildFallbackRun: function(snap) {
+    var base = {
+      version: SL.core.state.VERSION || "0.9.6",
+      name: snap.name || "Кан Джин Хо",
+      day: 1,
+      timeSlot: 0,
+      rank: "E",
+      level: 1,
+      exp: 0,
+      expNext: 155,
+      statPoints: 0,
+      stats: { str: 5, agi: 5, vit: 5, int: 5, per: 5 },
+      hp: 95, maxHp: 95,
+      mp: 65, maxMp: 65,
+      hunger: 100,
+      fatigue: 0,
+      won: 50000,
+      gold: 75,
+      stones: 0,
+      bloodStones: 0,
+      stonePrice: 12000,
+      reputation: 0,
+      karma: 0,
+      originId: snap.originId || "orig_double_dungeon",
+      motivationId: snap.motivationId || "m_family",
+      motivation: snap.motivationId || "m_family",
+      weaponId: null,
+      armorId: null,
+      ringId: null,
+      amuletId: null,
+      runeId: null,
+      clothesId: null,
+      housingId: null,
+      inventory: { p_hp_small: 2, p_mp_small: 1 },
+      ownedSkills: [],
+      equippedSkills: [],
+      evolvingSkills: {},
+      party: [],
+      deadHunters: [],
+      relations: {},
+      guildRelations: {},
+      guild: null,
+      joinedGuild: null,
+      activeGates: [],
+      currentGate: null,
+      combat: null,
+      injuries: [],
+      quests: [],
+      completedQuests: [],
+      unlockedTitles: [],
+      equippedTitle: null,
+      news: [{ day: 1, tag: "ПРОБУЖДЕНИЕ", kind: "personal", headline: "В Сеуле зарегистрирован новый пробуждённый охотник E-ранга: " + (snap.name || "Охотник") + "!" }],
+      log: [{ day: 1, type: "sys", text: "⚡ [СИСТЕМА] Добро пожаловать, Второй Игрок! Твоё пробуждение завершено." }],
+      notifications: [],
+      monstersKilled: 0,
+      gatesCleared: 0,
+      worldCrisis: null,
+      epilogueUnlocked: false,
+      autoEatEnabled: false,
+      preferredLine: "vanguard",
+      preferredOrder: "balanced"
+    };
+    if (typeof SL.core.state.migrateRun === "function") {
+      try { base = SL.core.state.migrateRun(base); } catch (e) {}
+    }
+    return base;
+  },
+
   // Применение всех выборов 4-этапного мастера на свежесозданный run!
   applyChoicesToRun: function(s, snap) {
     if (!s || !snap || s._v91OriginApplied) return;
@@ -390,6 +459,8 @@ SL.core.charWizard = {
     s.originId = snap.originId;
     s.motivationId = snap.motivationId;
     s.motivation = snap.motivationId;
+    if (!s.stats) s.stats = { str: 5, agi: 5, vit: 5, int: 5, per: 5 };
+    if (!s.inventory) s.inventory = {};
 
     var orig = SL.core.statsV2.getOriginById(snap.originId);
     var mots = this.getMotivationsList();
@@ -419,15 +490,29 @@ SL.core.charWizard = {
       }
     }
     if (mot) {
-      if (mot.won) s.won += mot.won;
+      if (mot.won) s.won = (s.won || 0) + mot.won;
       if (mot.karma) s.karma = Math.max(-100, Math.min(100, (s.karma || 0) + mot.karma));
     }
 
-    SL.core.state.recalcDerived(true);
-    s.hp = s.maxHp;
-    s.mp = s.maxMp;
-    SL.core.state.addLog("sys", "🧬 ПРОИСХОЖДЕНИЕ: " + (orig ? (orig.ico + " " + orig.name) : "Охотник") + " • Статы пробуждены!");
-    SL.core.state.saveRun();
+    // Гарантируем, что в городе сразу есть Врата и стартовые квесты
+    try {
+      if ((!s.activeGates || !s.activeGates.length) && SL.core.raid) {
+        if (typeof SL.core.raid.generateDailyGates === "function") SL.core.raid.generateDailyGates();
+        else if (typeof SL.core.raid.refreshGates === "function") SL.core.raid.refreshGates();
+      }
+      if ((!s.activeGates || !s.activeGates.length) && SL.core.world && typeof SL.core.world.refreshGates === "function") {
+        SL.core.world.refreshGates();
+      }
+      if (SL.core.quests && typeof SL.core.quests.ensureDailyQuests === "function") SL.core.quests.ensureDailyQuests();
+    } catch (eInit) {}
+
+    if (typeof SL.core.state.recalcDerived === "function") SL.core.state.recalcDerived(true);
+    s.hp = s.maxHp || 95;
+    s.mp = s.maxMp || 65;
+    if (typeof SL.core.state.addLog === "function") {
+      SL.core.state.addLog("sys", "🧬 ПРОИСХОЖДЕНИЕ: " + (orig ? (orig.ico + " " + orig.name) : "Охотник") + " • Статы пробуждены!");
+    }
+    if (typeof SL.core.state.saveRun === "function") SL.core.state.saveRun();
   },
 
   finishCreation: function() {
@@ -435,57 +520,83 @@ SL.core.charWizard = {
     if (!snap.name || snap.name.length < 1) snap.name = "Кан Джин Хо";
     this._pendingApply = snap;
 
-    // 1. Сначала пробуем вызвать стандартный конструктор нового забега из движка
-    var started = false;
     var st = SL.core.state;
-    try {
-      if (typeof st.startNewRun === "function") {
-        st.startNewRun(snap.name, snap.motivationId);
-        started = true;
-      } else if (typeof st.createNewRun === "function") {
-        st.createNewRun(snap.name, snap.motivationId);
-        started = true;
-      } else if (typeof st.newRun === "function") {
-        st.newRun(snap.name, snap.motivationId);
-        started = true;
-      }
-    } catch (e) { started = false; }
+    st.run = null; // Сбрасываем старый run, чтобы точно создать свежий!
 
-    // 2. Если движок использует UI-функцию из исходной формы viewCreate — вызываем её через скрытый DOM-мост!
-    if (!started && this._origCreateHtml) {
-      var mBtn = this._origCreateHtml.match(/onclick="([^"]*(?:start|create|new|begin|confirm)[^"]*)"/i);
-      if (mBtn && mBtn[1]) {
-        var bridge = document.createElement("div");
-        bridge.style.display = "none";
-        bridge.innerHTML = this._origCreateHtml;
-        document.body.appendChild(bridge);
-        var inp = bridge.querySelector("input");
-        if (inp) inp.value = snap.name;
+    // 1. Ищем штатный конструктор нового забега в SL.core.state (включая нестандартные имена!)
+    var stateNames = ["startNewRun", "createNewRun", "newRun", "createRun", "initNewRun", "initRun", "startRun", "makeNewRun", "newGame", "createGame"];
+    Object.keys(st).forEach(function(k) {
+      if (typeof st[k] === "function" && /^(new|create|start|init|make|build).*run/i.test(k) && stateNames.indexOf(k) === -1) {
+        stateNames.push(k);
+      }
+    });
+    for (var i = 0; i < stateNames.length && !st.run; i++) {
+      var fnName = stateNames[i];
+      if (typeof st[fnName] === "function") {
         try {
-          if (SL.ui) {
-            SL.ui.createName = snap.name;
-            SL.ui.selectedMotivation = snap.motivationId;
+          var res = st[fnName](snap.name, snap.motivationId);
+          if (!st.run && res && typeof res === "object" && (res.stats || res.name)) {
+            st.run = res;
           }
-          var fnCall = new Function(mBtn[1]);
-          fnCall();
-          started = true;
-        } catch (e2) {}
-        bridge.remove();
+        } catch (e1) {}
       }
     }
 
-    // 3. Применяем Происхождение, Мотивацию и Характеристики к созданному забегу!
-    if (st.run) {
-      this.applyChoicesToRun(st.run, snap);
-      this._pendingApply = null;
-      st.screen = "main";
-      st.tab = "city";
-      if (SL.core.audio) SL.core.audio.playSfx("level_up");
-      SL.ui.render();
-      window.scrollTo(0, 0);
-    } else {
-      SL.ui.toast("Не удалось создать забег — попробуй ещё раз.", "danger");
+    // 2. Пробуем реальный клик по кнопке запуска из скрытой оригинальной формы viewCreate!
+    if (!st.run && this._origCreateHtml) {
+      var bridge = document.createElement("div");
+      bridge.style.cssText = "position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none;";
+      bridge.innerHTML = this._origCreateHtml;
+      document.body.appendChild(bridge);
+      try {
+        var inputs = bridge.querySelectorAll("input");
+        for (var j = 0; j < inputs.length; j++) {
+          if (inputs[j].type !== "radio" && inputs[j].type !== "checkbox") {
+            inputs[j].value = snap.name;
+            inputs[j].dispatchEvent(new Event("input", { bubbles: true }));
+            inputs[j].dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        }
+        if (SL.ui) {
+          SL.ui.createName = snap.name;
+          SL.ui.selectedMotivation = snap.motivationId;
+        }
+        // Находим кнопку подтверждения (исключая «Назад» / «Отмена» / goScreen('title'))
+        var btns = Array.prototype.slice.call(bridge.querySelectorAll("button"));
+        var submitBtn = btns.find(function(b) {
+          var oc = b.getAttribute("onclick") || "";
+          var tx = (b.textContent || "").toLowerCase();
+          if (/title|назад|отмен/i.test(oc + " " + tx)) return false;
+          return /начать|создать|пробуд|старт|играть|подтверд|вперёд/i.test(tx) || /btn-primary|btn-gold/.test(b.className || "");
+        });
+        if (submitBtn) submitBtn.click();
+      } catch (e2) {}
+      bridge.remove();
     }
+
+    // 3. Пробуем UI-функции старта (doCreate / startNewGame / confirmCreate и др.)
+    if (!st.run && SL.ui) {
+      var uiNames = ["doCreate", "confirmCreate", "submitCreate", "startNewGame", "startRun", "createHero", "finishCreate"];
+      for (var u = 0; u < uiNames.length && !st.run; u++) {
+        if (typeof SL.ui[uiNames[u]] === "function") {
+          try { SL.ui[uiNames[u]](snap.name, snap.motivationId); } catch (e3) {}
+        }
+      }
+    }
+
+    // 4. 100% ГАРАНТИРОВАННЫЙ РЕЗЕРВ: создаём полноценный забег напрямую через migrateRun!
+    if (!st.run) {
+      st.run = this.buildFallbackRun(snap);
+    }
+
+    // Применяем Происхождение, Мотивацию и Характеристики и открываем Сеул!
+    this.applyChoicesToRun(st.run, snap);
+    this._pendingApply = null;
+    st.screen = "main";
+    st.tab = "city";
+    if (SL.core.audio) SL.core.audio.playSfx("level_up");
+    SL.ui.render();
+    window.scrollTo(0, 0);
   },
 
   renderCreateScreen: function() {
