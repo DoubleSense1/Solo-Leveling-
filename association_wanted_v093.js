@@ -308,7 +308,13 @@ SL.core.assoc = {
       var bDef = SL.core.empire.getBizDef(s.empire.businesses[bi].id);
       targets.push({ kind: "raid_biz", targetName: "Предприятие «" + (bDef ? bDef.name : "Бизнес") + "»", targetIdx: bi });
     }
-    if (s.gangState && s.gangState.districts) {
+    if (s.seoulMap24 && SL.core.seoulMap && SL.core.seoulMap.getGangDistricts) {
+      var owned48 = SL.core.seoulMap.getGangDistricts(s, "player") || [];
+      if (owned48.length > 0) {
+        var pick48 = owned48[Math.floor(Math.random() * owned48.length)];
+        targets.push({ kind: "raid_dist", targetName: "Точка Сеула «" + pick48.name + "»", targetIdx: pick48.id });
+      }
+    } else if (s.gangState && s.gangState.districts) {
       var ownedD = SL.data.gangDistricts.filter(function(d) { return s.gangState.districts[d.id] && s.gangState.districts[d.id].owned; });
       if (ownedD.length > 0) {
         var pickD = ownedD[Math.floor(Math.random() * ownedD.length)];
@@ -428,6 +434,11 @@ SL.core.assoc = {
     if (ev && ev.kind === "raid_biz" && s.empire && s.empire.businesses[ev.targetIdx]) {
       s.empire.businesses[ev.targetIdx].debuff = { title: "Опечатано Ассоциацией после облавы", mult: 0.35, days: 4 };
       lossNote = " Бизнес опечатан на 4 дня!";
+    } else if (ev && ev.kind === "raid_dist" && s.seoulMap24 && s.seoulMap24.owners && s.seoulMap24.owners[ev.targetIdx] === "player") {
+      s.seoulMap24.owners[ev.targetIdx] = "neutral";
+      if (s.seoulMap24.garrisons) delete s.seoulMap24.garrisons[ev.targetIdx];
+      if (s.gangState) s.gangState.fighters = Math.max(0, (s.gangState.fighters || 0) - 5);
+      lossNote = " Точка Сеула зачищена Ассоциацией и потеряна (-5 боевиков)!";
     } else if (ev && ev.kind === "raid_dist" && s.gangState && s.gangState.districts[ev.targetIdx]) {
       s.gangState.districts[ev.targetIdx].owned = false;
       s.gangState.districts[ev.targetIdx].stage = 1;

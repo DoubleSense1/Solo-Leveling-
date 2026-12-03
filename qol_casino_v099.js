@@ -306,7 +306,13 @@ SL.core.qol99 = {
           '</button>' +
         '</div>';
 
-      var backEnd = html.indexOf('</div>', html.indexOf('hub-back-bar'));
+      var hStart = html.indexOf('hub-back-bar');
+      var backEnd = -1;
+      if (hStart !== -1) {
+        var tEnd = html.indexOf('</div>', hStart);
+        var outerEnd = tEnd !== -1 ? html.indexOf('</div>', tEnd + 6) : -1;
+        backEnd = (outerEnd !== -1 && html.slice(hStart, tEnd).indexOf('hub-back-title') !== -1) ? outerEnd : tEnd;
+      }
       if (backEnd !== -1) html = html.slice(0, backEnd + 6) + banner + html.slice(backEnd + 6);
       else html = banner + html;
     }
@@ -340,7 +346,13 @@ SL.core.qol99 = {
           '<div class="txt-dim" style="font-size:11.5px;">Купи самый последний дом (<b>«' + top.name + '»</b>) — в нём появится кнопка <b>Автоматического сна</b>!</div>' +
         '</div>';
 
-    var backEnd = html.indexOf('</div>', html.indexOf('hub-back-bar'));
+    var hStart2 = html.indexOf('hub-back-bar');
+    var backEnd = -1;
+    if (hStart2 !== -1) {
+      var tEnd2 = html.indexOf('</div>', hStart2);
+      var outerEnd2 = tEnd2 !== -1 ? html.indexOf('</div>', tEnd2 + 6) : -1;
+      backEnd = (outerEnd2 !== -1 && html.slice(hStart2, tEnd2).indexOf('hub-back-title') !== -1) ? outerEnd2 : tEnd2;
+    }
     if (backEnd !== -1) html = html.slice(0, backEnd + 6) + sleepCard + html.slice(backEnd + 6);
     else html = sleepCard + html;
     return html;

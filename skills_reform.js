@@ -502,12 +502,12 @@ SL.core.skillsReform.initSkillsCatalog();
           var r1 = this.calcDamage({ dmgMult: 3.6, stat: "str", pierce: true });
           var d1 = e.isHorde ? Math.floor(r1.dmg * 2.2) : r1.dmg;
           e.hp -= d1;
-          this.damagePoise(e, (e.poise || 200) + 999);
-          e.stunned = true; e.charging = false;
+          var isLateB = !!(c.isMonarch || c.isRift130 || c.isPantheon130 || c.isOuterRift130);
+          if (isLateB) { this.damagePoise(e, Math.round((e.maxPoise || 400) * 0.55)); } else { this.damagePoise(e, (e.poise || 200) + 999); e.stunned = true; e.charging = false; }
           SL.ui.playSlash("red"); SL.ui.triggerShake(); SL.ui.spawnFloatText("⚔ -" + d1, "#fbbf24");
           this.addCLog("sys", "✦ [SS • Раскол Горизонта] -" + d1 + " HP! Стойка врага мгновенно сломана, цель ОГЛУШЕНА!");
         } else if (sp === "aegis_mirror") {
-          c.shieldPct = 0.85;
+          c.shieldPct = 0.70;
           c.aegisReflect = true;
           SL.ui.spawnFloatText("🛡 ЭГИДА -85%!", "#38bdf8");
           this.addCLog("sys", "✦ [SS • Зеркало Эгиды] Барьер -85% урона + отражение 140% урона обратно во врага!");
@@ -547,9 +547,10 @@ SL.core.skillsReform.initSkillsCatalog();
           SL.ui.playSlash("blue"); SL.ui.triggerShake(); SL.ui.spawnFloatText("🌠 -" + d6, "#fbbf24");
           this.addCLog("sys", "✦ [SS • Звёздный Дождь] -" + d6 + " HP" + (e.isHorde ? " (ШКВАЛ ПО ОРДЕ!)" : "") + ", Метка 3 х., -75 Стойки!");
         } else if (sp === "system_hack") {
-          var pctDmg = Math.max(25, Math.floor(e.hp * 0.18));
+          var isLateH = !!(c.isBoss || c.isMonarch || c.isRift130 || c.isPantheon130 || c.isOuterRift130);
+          var pctDmg = isLateH ? Math.min(Math.floor(e.hp * 0.04), Math.max(250, SL.core.state.getPowerRating() * 4)) : Math.max(25, Math.floor(e.hp * 0.14));
           e.hp -= pctDmg;
-          e.stunned = true; e.charging = false;
+          if (isLateH) { this.damagePoise(e, 180); } else { e.stunned = true; e.charging = false; }
           c.markedTurns = Math.max(c.markedTurns || 0, 3);
           if (!e._hackedGold) { e._hackedGold = true; e.gold = Math.round((e.gold || 20) * 2.0); }
           SL.ui.playSlash("blue"); SL.ui.spawnFloatText("👁 ВЗЛОМ -" + pctDmg, "#38bdf8");
@@ -584,7 +585,7 @@ SL.core.skillsReform.initSkillsCatalog();
     // 1. Зеркало Абсолютной Эгиды — отражение 140% предотвращённого урона!
     if (c.aegisReflect && e.hp > 0) {
       c.aegisReflect = false;
-      var refl = Math.max(15, Math.floor((e.atk || 20) * (mult || 1.0) * 1.40));
+      var reflRaw = Math.max(15, Math.floor((e.atk || 20) * (mult || 1.0) * 0.80)); var refl = Math.min(reflRaw, Math.max(80, Math.floor((e.maxHp || 5000) * 0.08)));
       e.hp -= refl;
       if (e.isHorde) this.syncHordeState(e);
       SL.ui.spawnFloatText("🛡 ОТРАЖЕНИЕ -" + refl, "#38bdf8");
@@ -617,15 +618,15 @@ SL.core.skillsReform.initSkillsCatalog();
     var s = SL.core.state.run, c = s ? s.combat : null;
     if (!s || !c || SL.core.state.screen !== "combat") return;
 
-    if (SL.core.skillsReform.hasEquippedSSPassive("living_bastion") && s.hp > 0 && s.hp < s.maxHp) {
-      var reg = Math.max(6, Math.floor(s.maxHp * 0.06));
+    if (SL.core.skillsReform.hasEquippedSSPassive("living_bastion") && s.hp > 0 && s.hp < s.maxHp && !(c.blightTurns130 > 0)) {
+      var reg = Math.max(6, Math.floor(s.maxHp * 0.04));
       s.hp = Math.min(s.maxHp, s.hp + reg);
       this.addCLog("good", "✦ [SS • Живой Бастион] Регенерация +" + reg + " HP.");
     }
-    if (SL.core.skillsReform.hasEquippedSSPassive("chrono_res") && Math.random() < 0.35) {
+    if (SL.core.skillsReform.hasEquippedSSPassive("chrono_res") && Math.random() < 0.18) {
       var hadCd = Object.keys(c.cooldowns || {}).some(function(k) { return c.cooldowns[k] > 0; });
       if (hadCd) {
-        c.cooldowns = {};
+        Object.keys(c.cooldowns).forEach(function(k) { c.cooldowns[k] = Math.max(0, (c.cooldowns[k] || 0) - 2); });
         SL.ui.spawnFloatText("⏳ КД СБРОШЕНЫ!", "#c084fc");
         this.addCLog("sys", "✦ [SS • Хроно-Резонанс] Время свернулось — перезарядки ВСЕХ твоих навыков обнулены!");
       }

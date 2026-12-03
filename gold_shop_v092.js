@@ -1174,7 +1174,13 @@ SL.core.goldShop = {
     } else if (hubs && (hubs.shopView === "gear" || hubs.shopView === "artifacts")) {
       // В разделах Оружие/Броня и Артефакты добавляем быструю кнопку «💰 Продать / Сменить снаряжение»!
       var quickSellBtn = '<button class="btn btn-gold" style="min-height:42px;padding:8px;font-size:12.5px;" onclick="SL.core.goldShop.openGearManagerModal(\'' + (hubs.shopView === "gear" ? "weapon" : "ring") + '\')">🎒 Моё Снаряжение: Надеть или Продать (₩ / 🪙) ▸</button>';
-      var backEnd = html.indexOf('</div>', html.indexOf('hub-back-bar'));
+      var hStartG = html.indexOf('hub-back-bar');
+      var backEnd = -1;
+      if (hStartG !== -1) {
+        var tEndG = html.indexOf('</div>', hStartG);
+        var oEndG = tEndG !== -1 ? html.indexOf('</div>', tEndG + 6) : -1;
+        backEnd = (oEndG !== -1 && html.slice(hStartG, tEndG).indexOf('hub-back-title') !== -1) ? oEndG : tEndG;
+      }
       if (backEnd !== -1) html = html.slice(0, backEnd + 6) + quickSellBtn + html.slice(backEnd + 6);
     }
     return html;

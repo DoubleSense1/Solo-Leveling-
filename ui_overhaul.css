@@ -5667,3 +5667,53 @@ body.font-xl .nav-btn {
   border-color: #fb7185;
   color: #fecdd3;
 }
+
+
+/* ==========================================
+   PATCH v1.3.2: ЗАЩИТА ОТ ВЫХОДА ТЕКСТА ЗА РАМКИ (АВТО-ЕДА, БАННЕРЫ, МОДАЛКИ)
+   ========================================== */
+.qol-auto-banner,
+.qol-auto-banner > *,
+.qol-food-pair,
+.card,
+.sys-panel,
+.modal-box,
+.hub-back-bar,
+.hub-back-title {
+  box-sizing: border-box !important;
+  max-width: 100% !important;
+}
+.qol-auto-banner {
+  width: 100% !important;
+  margin: 8px 0 !important;
+  overflow: hidden !important;
+}
+.qol-auto-banner .row-between {
+  flex-wrap: wrap !important;
+  gap: 6px !important;
+}
+.qol-auto-banner .txt-dim,
+.qol-auto-banner b,
+.qol-auto-banner button,
+.modal-box .txt-dim,
+.card .txt-dim {
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+  word-break: break-word !important;
+}
+.qol-food-pair {
+  grid-template-columns: minmax(0, 1fr) auto !important;
+}
+.qol-food-pair > button:first-child {
+  min-width: 0 !important;
+  overflow-wrap: anywhere !important;
+}
+.hub-back-bar {
+  flex-wrap: nowrap !important;
+  overflow: hidden !important;
+}
+.hub-back-title {
+  min-width: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}

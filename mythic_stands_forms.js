@@ -808,7 +808,8 @@ SL.core.standsForms = {
         this.addCLog("sys", "🐉⚡ Цепная молния Дракона: -" + zD.toLocaleString("ru-RU") + " HP!");
       }
       if (fm.voidBurnPct && e.hp > 0) {
-        var vB = Math.max(15, Math.floor(e.hp * fm.voidBurnPct));
+        var effBurn = (c.isBoss || c.isMonarch || c.isRift130 || c.isPantheon130 || c.isOuterRift130) ? Math.min(0.025, fm.voidBurnPct * 0.35) : fm.voidBurnPct;
+        var vB = Math.max(15, Math.floor(e.hp * effBurn));
         e.hp = Math.max(0, e.hp - vB);
         this.addCLog("sys", "🌌 Аура Аватара Бездны выжгла -" + vB.toLocaleString("ru-RU") + " HP!");
       }

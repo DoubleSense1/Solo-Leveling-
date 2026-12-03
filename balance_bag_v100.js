@@ -775,7 +775,9 @@ SL.core.balance100 = {
           var staffBtn = '<button class="btn btn-success-ui" style="min-height:44px;padding:9px;font-size:12.5px;" onclick="SL.core.balance100.openBizStaffModal()">👔 Персонал и Охрана Бизнеса — Одиночки (' + stCnt + '/4' + (pct > 0 ? (' • +' + pct + '% дохода') : '') + ') ▸</button>';
           var hubPos = html.indexOf('<div class="hub-back-bar');
           if (hubPos !== -1) {
-            var endBack = html.indexOf('</div>', hubPos);
+            var tEndB = html.indexOf('</div>', hubPos);
+            var oEndB = tEndB !== -1 ? html.indexOf('</div>', tEndB + 6) : -1;
+            var endBack = (oEndB !== -1 && html.slice(hubPos, tEndB).indexOf('hub-back-title') !== -1) ? oEndB : tEndB;
             if (endBack !== -1) html = html.slice(0, endBack + 6) + staffBtn + html.slice(endBack + 6);
           } else {
             html = staffBtn + html;

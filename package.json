@@ -1,0 +1,15 @@
+{
+  "name": "solo-leveling-second-player",
+  "version": "1.3.2",
+  "scripts": {
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.0",
+    "@capgo/capacitor-updater": "^6.14.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/cli": "^6.1.0"
+  }
+}

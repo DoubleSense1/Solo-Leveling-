@@ -1082,8 +1082,16 @@ SL.core.guildWars = {
 
   // 7. БЕСПЛАТНАЯ ЛИЦЕНЗИЯ ВРАТ (0 ₩) В ПОДКОНТРОЛЬНЫХ РАЙОНАХ ТВОЕЙ БАНДЫ!
   function isGateInOwnedDistrict(s, gateObj) {
-    if (!s || !gateObj || !s.gangState || !s.gangState.districts) return false;
+    if (!s || !gateObj) return false;
     var gDist = (gateObj.district || "").toLowerCase();
+    if (s.seoulMap24 && SL.core.seoulMap && SL.core.seoulMap.getGangDistricts) {
+      var my48 = SL.core.seoulMap.getGangDistricts(s, "player") || [];
+      if (my48.some(function(d) {
+        var shortName = (d.name || "").split(" ")[0].toLowerCase();
+        return shortName.length >= 3 && gDist.indexOf(shortName) !== -1;
+      })) return true;
+    }
+    if (!s.gangState || !s.gangState.districts) return false;
     return SL.data.gangDistricts.some(function(d) {
       var st = s.gangState.districts[d.id];
       if (!st || !st.owned) return false;

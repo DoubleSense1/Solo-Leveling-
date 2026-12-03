@@ -926,6 +926,9 @@ SL.core.prison = {
       var a = s.assocState, ev = a ? a.activeEvent : null;
       if (ev && ev.kind === "raid_biz" && s.empire && s.empire.businesses[ev.targetIdx]) {
         s.empire.businesses[ev.targetIdx].debuff = { title: "Опечатано после ареста", mult: 0.40, days: 5 };
+      } else if (ev && ev.kind === "raid_dist" && s.seoulMap24 && s.seoulMap24.owners && s.seoulMap24.owners[ev.targetIdx] === "player") {
+        s.seoulMap24.owners[ev.targetIdx] = "neutral";
+        if (s.seoulMap24.garrisons) delete s.seoulMap24.garrisons[ev.targetIdx];
       } else if (ev && ev.kind === "raid_dist" && s.gangState && s.gangState.districts[ev.targetIdx]) {
         s.gangState.districts[ev.targetIdx].owned = false;
         s.gangState.districts[ev.targetIdx].stage = 1;

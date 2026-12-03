@@ -783,7 +783,7 @@ SL.core.repSolo = {
           SL.ui.spawnFloatText("🪞 ДВОЙНИК (" + Math.round(ratio * 100) + "%)", "#38bdf8");
           this.addCLog("sys", "🪞 [Зеркальный Двойник Ур." + lv + "] Создан твой клон на " + twinTurns + " х. (повторяет каждый удар на " + Math.round(ratio * 100) + "% силы + спасает от смерти)!");
         } else if (sp === "chrono_seal") {
-          e.stunned = true; e.charging = false;
+          if (c.isMonarch || c.isRift130 || c.isPantheon130 || c.isOuterRift130) { this.damagePoise(e, 160 + lv * 15); } else { e.stunned = true; e.charging = false; }
           Object.keys(c.cooldowns).forEach(function(k) {
             if (k !== skillId && c.cooldowns[k] > 0) c.cooldowns[k] = Math.max(0, c.cooldowns[k] - 2);
           });
@@ -812,11 +812,12 @@ SL.core.repSolo = {
           SL.ui.playSlash("blue"); SL.ui.triggerShake(); SL.ui.spawnFloatText("⚡ -" + boltDmg, "#38bdf8");
           this.addCLog("sys", "⚡ [Домен Громового Монарха Ур." + lv + "] Поле молний на " + dTurns + " х.! Первый разряд -" + boltDmg + " HP!");
         } else if (sp === "void_devourer") {
-          var pctCut = Math.min(0.22, 0.10 + (lv - 1) * 0.013);
+          var isLateV = !!(c.isBoss || c.isMonarch || c.isRift130 || c.isPantheon130 || c.isOuterRift130);
+          var pctCut = isLateV ? Math.min(0.045, 0.02 + (lv - 1) * 0.0028) : Math.min(0.20, 0.10 + (lv - 1) * 0.011);
           var vDmg = Math.max(25, Math.floor(e.hp * pctCut));
           e.hp -= vDmg;
-          c.shieldPct = Math.max(c.shieldPct || 0, Math.min(0.95, 0.80 + (lv - 1) * 0.017));
-          c.voidReflectMult = 2.2 + (lv - 1) * 0.20;
+          c.shieldPct = Math.max(c.shieldPct || 0, Math.min(0.75, 0.58 + (lv - 1) * 0.018));
+          c.voidReflectMult = Math.min(1.6, 0.9 + (lv - 1) * 0.08);
           SL.ui.playSlash("violet"); SL.ui.spawnFloatText("🌌 -" + vDmg, "#c084fc");
           this.addCLog("sys", "🌌 [Разлом Пожирателя Ур." + lv + "] Срезано -" + vDmg + " HP! Поглощение " + Math.round(c.shieldPct * 100) + "% след. удара и отражение ×" + c.voidReflectMult.toFixed(1) + "!");
         }
