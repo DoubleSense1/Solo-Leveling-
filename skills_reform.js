@@ -341,8 +341,11 @@ SL.core.skillsReform.initSkillsCatalog();
     var s = SL.core.state.run, f = this.skillFilter, limit = SL.core.state.getSkillLimit(s.level);
     if (!f.classKey) f.classKey = "ALL";
 
-    // Подсчёт видимых навыков по классам
-    var visibleAll = SL.data.skills.filter(function(sk) { return !sk.shadowShopRemoved; });
+    // Подсчёт видимых навыков по классам (без скрытых теневых)
+    var visibleAll = SL.data.skills.filter(function(sk) { return !sk.shadowShopRemoved && !sk.requiresJinWooDead; });
+    var classScoped = f.classKey === "ALL"
+      ? visibleAll
+      : visibleAll.filter(function(sk) { return sk.classKey === f.classKey; });
 
     var classChips = SL.data.skillClasses.map(function(cl) {
       var cnt = cl.id === "ALL"
@@ -354,7 +357,13 @@ SL.core.skillsReform.initSkillsCatalog();
     var ranksList = ["ALL", "E", "D", "C", "B", "A", "S", "SS"];
     if (s.jinwooDead) ranksList.push("SHADOW");
     var rankChips = ranksList.map(function(r) {
-      var lbl = r === "ALL" ? "Все ранги" : (r === "SS" ? "✦ SS (14)" : (r === "SHADOW" ? "🌑 Тень" : r));
+      var lbl;
+      if (r === "ALL") lbl = "Все (" + classScoped.length + ")";
+      else if (r === "SHADOW") lbl = "🌑 Тень";
+      else {
+        var rCnt = classScoped.filter(function(sk) { return sk.rank === r; }).length;
+        lbl = (r === "SS" ? "✦ SS" : r) + " (" + rCnt + ")";
+      }
       return '<button class="chip ' + (f.rank === r ? "active" : "") + '" onclick="SL.ui.setSkillRank(\'' + r + '\')">' + lbl + '</button>';
     }).join("");
 
@@ -396,6 +405,9 @@ SL.core.skillsReform.initSkillsCatalog();
       return true;
     });
 
+    if (f.rank === "SS") {
+      filtered.sort(function(a, b) { return (b.isUniqueSS ? 1 : 0) - (a.isUniqueSS ? 1 : 0); });
+    }
     var shown = filtered.slice(0, f.page * 20);
     if (!shown.length) return '<div class="card txt-dim">В этой категории ничего не найдено.</div>';
 
@@ -412,7 +424,7 @@ SL.core.skillsReform.initSkillsCatalog();
       var ssCondHtml = sk.isUniqueSS
         ? '<div style="font-size:10.5px;padding:4px 6px;border-radius:4px;background:' + (ssChk.ok ? "rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.45);" : "rgba(251,191,36,0.10);border:1px solid rgba(251,191,36,0.4);") + '">' +
             '<b>' + (ssChk.ok ? "✔ Условие выполнено: " : "🔒 Условие открытия: ") + '</b>' + sk.unlockDesc +
-            (!ssChk.ok ? ' <span class="txt-gold txt-mono">(' + ssChk.cur.toLocaleString("ru-RU") + '/' + ssChk.max.toLocaleString("ru-RU") + ')</span>' : '') +
+            (!ssChk.ok ? ' <span class="txt-gold txt-mono">(' + ssChk.cur.toLocaleString("ru-RU") + '/' + ssChk.max.toLocaleString("ru-RU") + (ssChk.extraNeed ? ' • ' + ssChk.extraNeed : '') + ')</span>' : '') +
           '</div>'
         : '';
 
@@ -426,9 +438,10 @@ SL.core.skillsReform.initSkillsCatalog();
       else if (!karmaOk) btn = '<button class="btn btn-ghost" disabled>🔒 Неподходящая Карма</button>';
       else btn = '<button class="btn btn-gold" ' + (s.gold >= sk.costGold ? "" : "disabled") + ' onclick="SL.ui.buySkill(\'' + sk.id + '\')">КУПИТЬ ЗА 🪙 ' + sk.costGold.toLocaleString("ru-RU") + '</button>';
 
-      return '<div class="card ' + (sk.isUniqueSS ? "card-violet" : "") + ' stack" style="' + (sk.isUniqueSS ? "border-color:var(--gold);" : "") + '">' +
-        '<div class="row-between"><div><span class="rank-badge rank-' + sk.rank + '">' + sk.rank + '</span> <b>' + sk.name + '</b></div>' +
-        '<span class="pill ' + (sk.type === "passive" ? "pill-gold" : "pill-violet") + '">' + (sk.type === "passive" ? "Пассив" : sk.mpCost + " MP" + (sk.cd ? " • КД " + sk.cd : "")) + '</span></div>' +
+      var ssTag = sk.isUniqueSS ? ' <span class="pill pill-gold" style="font-size:9px;padding:1px 5px;">★ УНИКАЛЬНЫЙ</span>' : (sk.isEliteSS ? ' <span class="pill pill-violet" style="font-size:9px;padding:1px 5px;">✦ ЭЛИТА SS</span>' : '');
+      return '<div class="card ' + (sk.isUniqueSS ? "card-violet" : "") + ' stack" style="' + (sk.isUniqueSS ? "border-color:var(--gold);" : (sk.isEliteSS ? "border-color:rgba(192,132,252,0.55);" : "")) + '">' +
+        '<div class="row-between"><div><span class="rank-badge rank-' + sk.rank + '">' + sk.rank + '</span> <b>' + sk.name + '</b>' + ssTag + '</div>' +
+        '<span class="pill ' + (sk.type === "passive" ? "pill-gold" : "pill-violet") + '">' + (sk.type === "passive" ? "Пассив" : sk.mpCost + " Маны" + (sk.cd ? " • КД " + sk.cd : "")) + '</span></div>' +
         '<div class="row-between txt-dim" style="font-size:10.5px;"><span>' + clMeta.ico + ' <b>' + clMeta.lbl + '</b> • ' + sk.school + '</span><span>Мин. Ур.' + sk.minLevel + '</span></div>' +
         '<div style="font-size:12px;color:#cbd5e1;">' + sk.desc + '</div>' +
         ssCondHtml + btn + '</div>';

@@ -469,7 +469,7 @@ SL.core.uiHubs = {
     var lim = SL.core.state.getSkillLimit(s.level);
 
     if (!hubs.skillsView) {
-      var visibleAll = (SL.data.skills || []).filter(function(sk) { return !sk.shadowShopRemoved; });
+      var visibleAll = (SL.data.skills || []).filter(function(sk) { return !sk.shadowShopRemoved && !sk.requiresJinWooDead; });
       var ownedEvoCnt = (SL.data.evolvingMythicSkills || []).filter(function(sk) { return s.ownedSkills.indexOf(sk.id) !== -1; }).length;
 
       var classRows = (SL.data.skillClasses || []).filter(function(c) { return c.id !== "ALL"; }).map(function(cl) {
@@ -485,7 +485,7 @@ SL.core.uiHubs = {
       var topRows = [
         hubs.renderHubRow({ ico: "✔", title: "Мои купленные навыки", sub: "Настройка и просмотр твоих открытых техник", badge: s.ownedSkills.length + " шт.", badgeCls: "pill-gold", cls: "hub-green", onclick: "SL.core.uiHubs.openSkills('owned')" }),
         hubs.renderHubRow({ ico: "👑", title: "Мифические Растущие (Соло-Данж)", sub: "Уникальные навыки уровня Призыва Тени (Ур.1→10)", badge: ownedEvoCnt + "/6", badgeCls: "pill-gold", cls: "hub-violet", onclick: "SL.core.uiHubs.openSkills('EVO')" }),
-        hubs.renderHubRow({ ico: "🌟", title: "Уникальные SS-Навыки", sub: "14 элитных техник с особыми условиями открытия", badge: "14 SS", badgeCls: "pill-gold", cls: "hub-gold", onclick: "SL.core.uiHubs.openSkills('SS')" }),
+        hubs.renderHubRow({ ico: "🌟", title: "Уникальные и Элитные SS-Навыки", sub: "14 легендарных с условиями + 56 элитных SS-техник", badge: visibleAll.filter(function(sk) { return sk.rank === "SS"; }).length + " SS", badgeCls: "pill-gold", cls: "hub-gold", onclick: "SL.core.uiHubs.openSkills('SS')" }),
         hubs.renderHubRow({ ico: "🔎", title: "Полный каталог и Поиск", sub: "Все " + visibleAll.length + " навыков Системы с поиском", onclick: "SL.core.uiHubs.openSkills('ALL')" })
       ].join("");
 

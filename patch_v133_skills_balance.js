@@ -28,125 +28,7 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
     });
   }
 
-  // 2. ОБНОВЛЁННАЯ ВИТРИНА МАГАЗИНА НАВЫКОВ: ТОЧНО 700 НАВЫКОВ (7 × 100) + СЧЁТЧИКИ РАНГОВ
-  if (SL.ui) {
-    SL.ui.tabSkills = function() {
-      var s = SL.core.state.run, f = this.skillFilter, limit = SL.core.state.getSkillLimit(s.level);
-      if (!f.classKey) f.classKey = "ALL";
-      if (!f.rank) f.rank = "ALL";
-
-      var visibleAll = SL.data.skills.filter(function(sk) {
-        return !sk.shadowShopRemoved && !sk.requiresJinWooDead;
-      });
-      var classScoped = f.classKey === "ALL"
-        ? visibleAll
-        : visibleAll.filter(function(sk) { return sk.classKey === f.classKey; });
-
-      var classChips = SL.data.skillClasses.map(function(cl) {
-        var cnt = cl.id === "ALL"
-          ? visibleAll.length
-          : visibleAll.filter(function(sk) { return sk.classKey === cl.id; }).length;
-        return '<button class="chip ' + (f.classKey === cl.id ? "active" : "") + '" onclick="SL.ui.setSkillClass(\'' + cl.id + '\')">' + cl.ico + ' ' + cl.lbl + ' (' + cnt + ')</button>';
-      }).join("");
-
-      var ranksList = ["ALL", "E", "D", "C", "B", "A", "S", "SS"];
-      if (s.jinwooDead) ranksList.push("SHADOW");
-      var rankChips = ranksList.map(function(r) {
-        var lbl;
-        if (r === "ALL") lbl = "Все (" + classScoped.length + ")";
-        else if (r === "SHADOW") lbl = "🌑 Тень (5)";
-        else {
-          var rCnt = classScoped.filter(function(sk) { return sk.rank === r; }).length;
-          lbl = (r === "SS" ? "✦ SS" : r) + " (" + rCnt + ")";
-        }
-        return '<button class="chip ' + (f.rank === r ? "active" : "") + '" onclick="SL.ui.setSkillRank(\'' + r + '\')">' + lbl + '</button>';
-      }).join("");
-
-      var typeChips = [
-        { id: "all", lbl: "Все" },
-        { id: "owned", lbl: "Купленные (" + s.ownedSkills.length + ")" },
-        { id: "active", lbl: "Активные" },
-        { id: "passive", lbl: "Пассивные" }
-      ].map(function(t) {
-        return '<button class="chip ' + (f.type === t.id ? "active" : "") + '" onclick="SL.ui.setSkillType(\'' + t.id + '\')">' + t.lbl + '</button>';
-      }).join("");
-
-      return this.renderBanner("system_shop.jpg", "blue", "МАГАЗИН СИСТЕМЫ • 7 КЛАССОВ × 100 • " + visibleAll.length + " НАВЫКОВ", "Каталог Второго Игрока (E → SS)", "Золото: 🪙 " + s.gold.toLocaleString("ru-RU") + " • В ячейках: " + s.equippedSkills.length + "/" + limit) +
-        '<div class="sys-panel pad stack">' +
-          '<div class="row-between"><span class="txt-dim" style="font-size:11px;">По 100 навыков на класс • Новая защита Магов (Мана-Щит и Барьеры)</span><button class="btn btn-violet" style="width:auto;padding:5px 9px;font-size:11px;" onclick="SL.ui.goScreen(\'profile\')">👤 Ячейки (' + s.equippedSkills.length + '/' + limit + ')</button></div>' +
-          '<input class="sys-input" placeholder="Поиск среди ' + visibleAll.length + ' навыков..." value="' + (f.search || "").replace(/"/g, "&quot;") + '" oninput="SL.ui.setSkillSearch(this.value)" />' +
-          '<div class="chip-row">' + classChips + '</div>' +
-          '<div class="chip-row">' + rankChips + '</div>' +
-          '<div class="chip-row">' + typeChips + '</div>' +
-        '</div><div id="skills-list-container" class="stack">' + this.buildSkillsListHtml() + '</div>';
-    };
-
-    var origBuildList133 = SL.ui.buildSkillsListHtml;
-    SL.ui.buildSkillsListHtml = function() {
-      var s = SL.core.state.run, f = this.skillFilter, q = (f.search || "").trim().toLowerCase();
-      var filtered = SL.data.skills.filter(function(sk) {
-        if (sk.shadowShopRemoved) return false;
-        if (f.rank === "SHADOW") { if (!sk.requiresJinWooDead) return false; }
-        else {
-          if (sk.requiresJinWooDead && f.type !== "owned") return false;
-          if (f.rank !== "ALL" && sk.rank !== f.rank) return false;
-        }
-        if (f.classKey && f.classKey !== "ALL" && sk.classKey !== f.classKey) return false;
-        if (f.type === "owned" && s.ownedSkills.indexOf(sk.id) === -1) return false;
-        if (f.type === "active" && sk.type !== "active") return false;
-        if (f.type === "passive" && sk.type !== "passive") return false;
-        if (q && sk.name.toLowerCase().indexOf(q) === -1 && sk.desc.toLowerCase().indexOf(q) === -1 && (sk.school || "").toLowerCase().indexOf(q) === -1) return false;
-        return true;
-      });
-
-      var shown = filtered.slice(0, f.page * 20);
-      if (!shown.length) return '<div class="card txt-dim">В этой категории ничего не найдено.</div>';
-
-      var html = '<div class="txt-dim" style="font-size:11px;padding:0 4px;">Найдено: <b>' + filtered.length + '</b> (показано ' + shown.length + ')</div>';
-      html += shown.map(function(sk) {
-        var owned = s.ownedSkills.indexOf(sk.id) !== -1;
-        var equipped = s.equippedSkills.indexOf(sk.id) !== -1;
-        var lockedJW = sk.requiresJinWooDead && !s.jinwooDead;
-        var lvlOk = s.level >= sk.minLevel;
-        var karmaOk = s.karma >= (typeof sk.minKarma === "number" ? sk.minKarma : -100) && s.karma <= (typeof sk.maxKarma === "number" ? sk.maxKarma : 100);
-        var ssChk = SL.core.skillsReform.checkSSUnlock(sk, s);
-        var clMeta = SL.core.skillsReform.getClassMeta(sk.classKey);
-
-        var ssCondHtml = sk.isUniqueSS
-          ? '<div style="font-size:10.5px;padding:4px 6px;border-radius:4px;background:' + (ssChk.ok ? "rgba(16,185,129,0.12);border:1px solid rgba(16,185,129,0.45);" : "rgba(251,191,36,0.10);border:1px solid rgba(251,191,36,0.4);") + '">' +
-              '<b>' + (ssChk.ok ? "✔ Легендарное условие выполнено: " : "🔒 Легендарное условие SS: ") + '</b>' + sk.unlockDesc +
-              (!ssChk.ok ? ' <span class="txt-gold txt-mono">(' + ssChk.cur.toLocaleString("ru-RU") + '/' + ssChk.max.toLocaleString("ru-RU") + (ssChk.extraNeed ? " • " + ssChk.extraNeed : "") + ')</span>' : '') +
-            '</div>'
-          : '';
-
-        var btn = "";
-        if (owned) {
-          btn = '<div class="row-between"><span class="pill">' + (equipped ? "⚡ В ЯЧЕЙКЕ" : "✔ КУПЛЕНО (в запасе)") + '</span>' +
-            '<button class="btn btn-primary" style="width:auto;padding:5px 9px;font-size:11px;" onclick="SL.ui.goScreen(\'profile\')">Настроить в Профиле</button></div>';
-        } else if (lockedJW) btn = '<button class="btn btn-violet" disabled>🔒 ТОЛЬКО ПОСЛЕ УБИЙСТВА СОН ДЖИН-ВУ</button>';
-        else if (!ssChk.ok) btn = '<button class="btn btn-ghost" disabled>🔒 УСЛОВИЕ SS НЕ ВЫПОЛНЕНО</button>';
-        else if (!lvlOk) btn = '<button class="btn btn-ghost" disabled>🔒 Нужен Уровень ' + sk.minLevel + '</button>';
-        else if (!karmaOk) btn = '<button class="btn btn-ghost" disabled>🔒 Неподходящая Карма</button>';
-        else btn = '<button class="btn btn-gold" ' + (s.gold >= sk.costGold ? "" : "disabled") + ' onclick="SL.ui.buySkill(\'' + sk.id + '\')">КУПИТЬ ЗА 🪙 ' + sk.costGold.toLocaleString("ru-RU") + '</button>';
-
-        var cardCls = sk.isUniqueSS ? "card card-violet stack" : (sk.isEliteSS ? "card stack" : "card stack");
-        var cardStyle = sk.isUniqueSS ? "border-color:var(--gold);" : (sk.isEliteSS ? "border-color:rgba(192,132,252,0.55);" : "");
-        var ssBadge = sk.isUniqueSS ? ' <span class="pill pill-gold" style="font-size:9px;padding:1px 5px;">★ УНИКАЛЬНЫЙ</span>' : (sk.isEliteSS ? ' <span class="pill pill-violet" style="font-size:9px;padding:1px 5px;">✦ ЭЛИТА SS</span>' : '');
-
-        return '<div class="' + cardCls + '" style="' + cardStyle + '">' +
-          '<div class="row-between"><div><span class="rank-badge rank-' + sk.rank + '">' + sk.rank + '</span> <b>' + sk.name + '</b>' + ssBadge + '</div>' +
-          '<span class="pill ' + (sk.type === "passive" ? "pill-gold" : "pill-violet") + '">' + (sk.type === "passive" ? "Пассив" : sk.mpCost + " Маны" + (sk.cd ? " • КД " + sk.cd : "")) + '</span></div>' +
-          '<div class="row-between txt-dim" style="font-size:10.5px;"><span>' + clMeta.ico + ' <b>' + clMeta.lbl + '</b> • ' + sk.school + '</span><span>Мин. Ур.' + sk.minLevel + '</span></div>' +
-          '<div style="font-size:12px;color:#cbd5e1;">' + sk.desc + '</div>' +
-          ssCondHtml + btn + '</div>';
-      }).join("");
-
-      if (shown.length < filtered.length) {
-        html += '<button class="btn btn-primary" onclick="SL.ui.moreSkills()">Показать ещё (' + (filtered.length - shown.length) + ')</button>';
-      }
-      return html;
-    };
-  }
+  // 2. (Витрина и Хаб Навыков полностью сохранены в skills_reform.js + ui_hubs_layout.js + mythic_stands_forms.js + patch_v090_ui_karma.js)
 
   // 3. СИСТЕМА ВЫЖИВАЕМОСТИ МАГОВ + РАЗДЕЛЕНИЕ КАПОВ ПАССИВОК И ПЕРЕКОВКИ/NG+
   function calcReforgeNgDelta(s) {
@@ -551,22 +433,22 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
     } catch (e) {}
   })();
 
-  // 11. ВЕРСИЯ v1.3.4
+  // 11. ВЕРСИЯ v1.3.5
   if (SL.core && SL.core.state) {
     var origMig133 = SL.core.state.migrateRun;
     SL.core.state.migrateRun = function(raw) {
       var s = origMig133.call(this, raw);
-      if (s) s.version = "1.3.4";
+      if (s) s.version = "1.3.5";
       return s;
     };
-    SL.core.state.VERSION = "1.3.4";
+    SL.core.state.VERSION = "1.3.5";
   }
   if (SL.ui && SL.ui.viewTitle) {
     var origTitle133 = SL.ui.viewTitle;
     SL.ui.viewTitle = function() {
       return origTitle133.call(this).replace(
         /v[01]\.\d+\.\d+[^<"]*/,
-        "v1.3.4 • 700 Навыков (7×100), Выживаемость Магов, Боёвка 3.0 Мультихиты и Фикс Выхода"
+        "v1.3.5 • 700 Навыков (7×100), Выживаемость Магов, Боёвка 3.0 Мультихиты и Фикс Выхода"
       );
     };
   }
