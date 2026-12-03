@@ -363,34 +363,67 @@ if (SL.core && SL.core.state) {
           var heal = Math.floor(s.maxHp * eff.healPct);
           s.hp = Math.min(s.maxHp, s.hp + heal);
           if (eff.cureBleed) s.injuries = s.injuries.filter(function(x) { return x !== "Кровотечение"; });
+          if (eff.dodgeNext) c.dodgeNext = true;
+          if (eff.shieldPct) c.shieldPct = Math.max(c.shieldPct || 0, eff.shieldPct);
           this.getActiveAllies().forEach(function(a) {
             a.hp = Math.min(a.maxHp, a.hp + Math.floor(a.maxHp * eff.healPct * 0.45));
           });
           this.addMomentum(14);
-          SL.ui.spawnFloatText("+" + heal + " HP", "#10b981");
-          this.addCLog("sys", "[" + sk.name + "] +" + heal + " HP (+поддержка отряда)!");
+          SL.ui.spawnFloatText("+" + heal + " ОЗ", "#10b981");
+          this.addCLog("sys", "[" + sk.name + "] +" + heal + " ОЗ (+поддержка отряда)!");
         } else {
-          var sRes = this.calcDamage(eff);
-          e.hp -= sRes.dmg;
-          SL.ui.playSlash(sk.school.indexOf("Тьма") !== -1 || sk.school.indexOf("Тень") !== -1 ? "violet" : "blue");
-          SL.ui.spawnFloatText((sRes.isCrit ? "КРИТ -" : "-") + sRes.dmg, "#c084fc");
-          this.addMomentum(18);
-          this.damagePoise(e, (eff.stunChance ? 38 : 22) * poiseMult);
-          if (eff.dodgeNext) c.dodgeNext = true;
-          if (eff.shieldPct) c.shieldPct = eff.shieldPct;
-          if (eff.bleed && Math.random() * 100 < eff.bleed) { e.bleedTurns = 3; this.addCLog("warn", "Кровотечение цели (3 хода)!"); }
-          if (eff.lifesteal) {
-            var ls = Math.max(1, Math.floor(sRes.dmg * eff.lifesteal));
-            s.hp = Math.min(s.maxHp, s.hp + ls);
-            this.addCLog("sys", "[" + sk.name + "] -" + sRes.dmg + " HP, вампиризм +" + ls + " HP!");
+          var hitsN = (eff.hits && eff.hits > 1) ? eff.hits : 1;
+          var totalDmg = 0, crits = 0, anyCrit = false;
+          if (hitsN > 1) {
+            var comboScale = 1 + (hitsN - 1) * 0.03;
+            var perHitEff = Object.assign({}, eff, { dmgMult: (eff.dmgMult / hitsN) * comboScale });
+            if (eff.ignoreArmor || (sk.desc && /волн|вихр|масс|взрыв|шквал|град|шторм/.test(sk.desc.toLowerCase()))) {
+              perHitEff.aoe = true;
+            }
+            for (var hIdx = 0; hIdx < hitsN; hIdx++) {
+              var hRes2 = this.calcDamage(perHitEff);
+              totalDmg += hRes2.dmg;
+              if (hRes2.isCrit) { crits += 1; anyCrit = true; }
+            }
           } else {
-            this.addCLog("sys", "[" + sk.name + "] " + (sRes.isCrit ? "КРИТ! " : "") + (eff.aoe && e.isHorde && c.order !== "focus" ? "(AOE) " : "") + "-" + sRes.dmg + " HP.");
+            var sRes = this.calcDamage(eff);
+            totalDmg = sRes.dmg;
+            anyCrit = !!sRes.isCrit;
+            if (anyCrit) crits = 1;
+          }
+          e.hp -= totalDmg;
+          SL.ui.playSlash((sk.school || "").indexOf("Тьма") !== -1 || (sk.school || "").indexOf("Тень") !== -1 ? "violet" : "blue");
+          if (hitsN > 1) {
+            SL.ui.spawnFloatText((crits > 0 ? "⚡ КРИТ×" + crits + " -" : "⚡×" + hitsN + " -") + totalDmg, crits > 0 ? "#fbbf24" : "#c084fc");
+          } else {
+            SL.ui.spawnFloatText((anyCrit ? "КРИТ -" : "-") + totalDmg, "#c084fc");
+          }
+          this.addMomentum(18 + (hitsN > 1 ? hitsN : 0));
+          this.damagePoise(e, ((eff.stunChance ? 38 : 22) + (hitsN - 1) * 6) * poiseMult);
+          if (eff.dodgeNext) c.dodgeNext = true;
+          if (eff.shieldPct) c.shieldPct = Math.max(c.shieldPct || 0, eff.shieldPct);
+          if (eff.bleed && Math.random() * 100 < eff.bleed) { e.bleedTurns = 3; this.addCLog("warn", "🩸 Кровотечение цели (3 хода)!"); }
+          var hitLabel = hitsN > 1 ? ("Серия " + hitsN + " уд." + (crits ? " (" + crits + " крит!) " : " ")) : (anyCrit ? "КРИТ! " : "");
+          if (eff.lifesteal) {
+            var ls = Math.max(1, Math.floor(totalDmg * eff.lifesteal));
+            s.hp = Math.min(s.maxHp, s.hp + ls);
+            this.addCLog("sys", "[" + sk.name + "] " + hitLabel + "-" + totalDmg + " ОЗ, вампиризм +" + ls + " ОЗ!");
+          } else {
+            this.addCLog("sys", "[" + sk.name + "] " + hitLabel + (eff.aoe && e.isHorde && c.order !== "focus" ? "(AOE) " : "") + "-" + totalDmg + " ОЗ.");
           }
           if (eff.stunChance && Math.random() * 100 < eff.stunChance) {
             e.stunned = true;
             e.charging = false;
-            this.addCLog("good", "Противник ОГЛУШЁН!");
+            this.addCLog("good", "❄️ Противник ОГЛУШЁН!");
           }
+        }
+        if (SL.core.combat.applyArcaneSkillEffects) {
+          SL.core.combat.applyArcaneSkillEffects(s, c, eff);
+        }
+        if (eff.mpRestorePct) {
+          var mpBack = Math.max(5, Math.floor(s.maxMp * eff.mpRestorePct));
+          s.mp = Math.min(s.maxMp, s.mp + mpBack);
+          this.addCLog("good", "💧 +" + mpBack + " Маны восстановлено!");
         }
       } else if (action === "potion") {
         var potOrder = ["p_hp_small", "p_hp_big", "p_full_kit", "p_hp_royal", "p_elixir_s"];

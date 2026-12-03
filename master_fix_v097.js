@@ -119,7 +119,7 @@ SL.core.stability97 = {
   SL.ui.goScreen = function(scr) {
     if (SL.core.prison && SL.core.prison.isInPrison()) {
       // В тюрьме разрешены только main (Тюрьма), combat (Яма/Бунт), title (выход в меню) и saves!
-      if (scr !== "main" && scr !== "combat" && scr !== "title" && scr !== "saves") {
+      if (scr !== "main" && scr !== "combat" && scr !== "title" && scr !== "saves" && scr !== "loads" && scr !== "exited") {
         SL.ui.toast("⛓️ В Тюрьме нельзя выходить в этот экран! Работай или играй для выхода.", "danger");
         return;
       }

@@ -1904,7 +1904,7 @@ SL.ui = {
       svg = '<svg class="scene-svg-fallback" viewBox="0 0 400 140" preserveAspectRatio="none"><defs><radialGradient id="gGate" cx="50%" cy="48%" r="55%"><stop offset="0%" stop-color="#38bdf8" stop-opacity="0.52"/><stop offset="100%" stop-color="#050a18"/></radialGradient></defs><rect width="400" height="140" fill="url(#gGate)"/><polygon points="0,140 85,40 150,140" fill="#060d1f"/><polygon points="255,140 330,45 400,140" fill="#060d1f"/><ellipse cx="200" cy="68" rx="22" ry="42" fill="#030712" stroke="#38bdf8" stroke-width="2.5"/></svg>';
     }
     return '<div class="scene-banner">' + svg +
-      '<img class="scene-img" src="' + imgFile + '" onload="this.classList.add(\'loaded\')" onerror="if(!this.dataset.alt){this.dataset.alt=1;this.src=\'assets/img/' + imgFile + '\';}else{this.remove();}" alt="" />' +
+      '<img class="scene-img" src="assets/img/' + imgFile + '" onload="this.classList.add(\'loaded\')" onerror="if(!this.dataset.alt){this.dataset.alt=1;this.src=\'' + imgFile + '\';}else{this.remove();}" alt="" />' +
       '<div class="scene-banner-overlay">' +
         '<div class="row-between"><span class="pill">' + topBadge + '</span><span class="txt-mono txt-dim" style="font-size:10px;">v' + SL.core.state.VERSION + '</span></div>' +
         '<div><div style="font-size:16px;font-weight:900;text-shadow:0 2px 10px #000;">' + title + '</div>' +
@@ -1958,15 +1958,39 @@ SL.ui = {
 
   doExit: function() {
     if (SL.core.state.run) SL.core.state.saveRun();
-    SL.core.state.screen = "exited"; this.render();
-    try { window.close(); } catch (e) {}
+    if (SL.core.audio && SL.core.audio.stopMusicLoop) {
+      SL.core.audio.stopMusicLoop();
+      SL.core.audio._currentTrack = null;
+    }
+    SL.core.state.screen = "exited";
+    this.render();
+    setTimeout(function() {
+      try {
+        var capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+        if (capApp && typeof capApp.exitApp === "function") {
+          capApp.exitApp();
+          return;
+        }
+      } catch (e) {}
+      try {
+        if (navigator.app && typeof navigator.app.exitApp === "function") {
+          navigator.app.exitApp();
+          return;
+        }
+      } catch (e) {}
+      try { window.close(); } catch (e) {}
+    }, 120);
   },
 
   viewExited: function() {
-    return '<div class="main-content" style="justify-content:center;min-height:92vh;padding-bottom:24px;"><div class="sys-panel pad stack" style="text-align:center;">' +
+    var isNative = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === "function" && window.Capacitor.isNativePlatform());
+    return '<div class="main-content" style="justify-content:center;min-height:92vh;padding-bottom:24px;"><div class="sys-panel pad stack" style="text-align:center;gap:10px;">' +
       '<div class="txt-accent txt-mono" style="font-size:12px;letter-spacing:2px;">[ ТЕРМИНАЛ ОТКЛЮЧЁН ]</div>' +
-      '<div style="font-size:20px;font-weight:900;">Прогресс сохранён</div>' +
-      '<button class="btn btn-primary" onclick="SL.ui.goScreen(\'title\')">▶ Вернуться в Главное Меню</button></div></div>';
+      '<div style="font-size:20px;font-weight:900;">Прогресс надёжно сохранён</div>' +
+      '<div class="txt-dim" style="font-size:12px;">' + (isNative ? 'Закрытие приложения...' : 'В браузере вкладку нужно закрыть вручную (браузеры блокируют автозакрытие). Все сохранения записаны.') + '</div>' +
+      '<button class="btn btn-primary" onclick="SL.ui.goScreen(\'title\')">▶ Вернуться в Главное Меню</button>' +
+      (isNative ? '<button class="btn btn-danger" onclick="SL.ui.doExit()">🚪 Закрыть приложение</button>' : '') +
+      '</div></div>';
   },
 
   viewSlots: function(mode) {
@@ -2512,7 +2536,7 @@ SL.ui = {
       var bm = SL.data.blackMarket;
       var bloodRate = Math.floor(s.stonePrice * 0.38);
       if (!hasAccess) {
-        content = this.renderBanner("black_market.jpg", "red", "ПОДПОЛЬЕ ХОНДЭ • ЗАКРЫТО", "Чёрный Рынок Охотников", "Пропуск: Карма ≤ -10 либо взятка 45 000 ₩") +
+        content = this.renderBanner("dark_alley.jpg", "red", "ПОДПОЛЬЕ ХОНДЭ • ЗАКРЫТО", "Чёрный Рынок Охотников", "Пропуск: Карма ≤ -10 либо взятка 45 000 ₩") +
           '<div class="sys-panel pad stack card-danger">' +
             '<div style="font-size:13px;">Вышибала в плаще преграждает путь в подвал: <i>«Чистеньким героям тут не место. Либо докажи, что не брезгуешь грязной работой (Карма ≤ -10), либо плати за вход.»</i></div>' +
             '<button class="btn btn-danger" ' + (s.won < 45000 ? "disabled" : "") + ' onclick="SL.core.world.buyBlackMarketPass()">💰 Сунуть взятку (-45 000 ₩, -8 Кармы — вход на 1 день)</button>' +
@@ -2547,7 +2571,7 @@ SL.ui = {
             '<button class="btn ' + (eq ? "btn-ghost" : "btn-danger") + '" style="width:auto;min-width:92px;padding:7px;font-size:11px;" ' + (eq || s.won < art.price ? "disabled" : "") + ' onclick="SL.core.world.buyBlackGear(\'artifact\',\'' + art.id + '\')">' + (eq ? "Надето" : pLbl) + '</button></div>';
         }).join("");
 
-        content = this.renderBanner("black_market.jpg", "red", "ЧЁРНЫЙ РЫНОК • РИСК ОБЛАВЫ", "Запретная Лавка Хондэ", "Проклятые реликвии мощнее обычных, но требуют цену • Скупщик: 38% за камни (вместо 20% в Ассоциации)") +
+        content = this.renderBanner("dark_alley.jpg", "red", "ЧЁРНЫЙ РЫНОК • РИСК ОБЛАВЫ", "Запретная Лавка Хондэ", "Проклятые реликвии мощнее обычных, но требуют цену • Скупщик: 38% за камни (вместо 20% в Ассоциации)") +
           '<div class="card card-danger stack"><div class="row-between"><b>🩸 Сбыт камней в обход налога (38% на руки)</b><span class="txt-gold">' + bloodRate.toLocaleString("ru-RU") + ' ₩/шт</span></div>' +
           '<button class="btn btn-danger" ' + (s.stones <= 0 ? "disabled" : "") + ' onclick="SL.core.world.sellBloodStones()">Продать ' + s.stones + ' камн. (+' + (s.stones * bloodRate).toLocaleString("ru-RU") + ' ₩, -4 Кармы)</button></div>' +
           '<div class="sys-title" style="padding:4px;"><span class="txt-danger">Контрабанда и Запрещённые услуги</span></div>' + bmSrv +

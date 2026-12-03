@@ -331,7 +331,7 @@ SL.core.balance100 = {
     if (h.id && h.id.indexOf("lw_") === 0) return false; // Наши новые 20 одиночек всегда свободны!
     if (h.guildId || h.guild || h.guildName || h.isGuildMaster || h.isGuildLeader) return true;
     // Проверяем списки гильдий мира (SL.data.guilds / SL.data.worldGuilds)
-    var guilds = [].concat(SL.data.guilds || [], SL.data.worldGuilds || []);
+    var guilds = [].concat(SL.data.guilds || [], SL.data.koreanGuilds || [], SL.data.worldGuilds || []);
     for (var i = 0; i < guilds.length; i++) {
       var g = guilds[i];
       if (!g) continue;

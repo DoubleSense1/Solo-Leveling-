@@ -265,7 +265,7 @@ SL.core.skillsReform = {
   },
 
   isShadowSS: function(sk) {
-    if (!sk || sk.isUniqueSS) return false;
+    if (!sk || sk.isUniqueSS || sk.isEliteSS) return false;
     if (sk.rank !== "SS") return false;
     if (sk.requiresJinWooDead) return true;
     var text = ((sk.id || "") + " " + (sk.school || "") + " " + (sk.name || "")).toLowerCase();
@@ -459,7 +459,7 @@ SL.core.skillsReform.initSkillsCatalog();
   SL.core.state.getPassiveTotals = function() {
     var p = origPass.call(this);
     if (SL.core.skillsReform.hasEquippedSSPassive("blood_moon")) {
-      p.lifesteal += 0.10;
+      p.lifesteal += 0.08;
     }
     return p;
   };
@@ -472,7 +472,7 @@ SL.core.skillsReform.initSkillsCatalog();
     if (!s) return res;
     if (SL.core.skillsReform.hasEquippedSSPassive("titan_heart")) {
       var missingPct = Math.max(0, 1 - (s.hp / Math.max(1, s.maxHp)));
-      var furyMult = 1 + missingPct * 0.60;
+      var furyMult = 1 + missingPct * 0.45;
       res.dmg = Math.max(2, Math.floor(res.dmg * furyMult));
     }
     if (res.isCrit && SL.core.skillsReform.hasEquippedSSPassive("absolute_eye")) {
@@ -499,53 +499,53 @@ SL.core.skillsReform.initSkillsCatalog();
         if (sk.cd > 0) c.cooldowns[skillId] = sk.cd + 1;
 
         if (sp === "horizon_split") {
-          var r1 = this.calcDamage({ dmgMult: 3.6, stat: "str", pierce: true });
+          var r1 = this.calcDamage({ dmgMult: 4.2, stat: "str", pierce: true });
           var d1 = e.isHorde ? Math.floor(r1.dmg * 2.2) : r1.dmg;
           e.hp -= d1;
           var isLateB = !!(c.isMonarch || c.isRift130 || c.isPantheon130 || c.isOuterRift130);
           if (isLateB) { this.damagePoise(e, Math.round((e.maxPoise || 400) * 0.55)); } else { this.damagePoise(e, (e.poise || 200) + 999); e.stunned = true; e.charging = false; }
           SL.ui.playSlash("red"); SL.ui.triggerShake(); SL.ui.spawnFloatText("⚔ -" + d1, "#fbbf24");
-          this.addCLog("sys", "✦ [SS • Раскол Горизонта] -" + d1 + " HP! Стойка врага мгновенно сломана, цель ОГЛУШЕНА!");
+          this.addCLog("sys", "✦ [SS • Раскол Горизонта] -" + d1 + " ОЗ! " + (isLateB ? "Стойка Владыки снижена на 55%!" : "Стойка врага мгновенно сломана, цель ОГЛУШЕНА!"));
         } else if (sp === "aegis_mirror") {
           c.shieldPct = 0.70;
           c.aegisReflect = true;
-          SL.ui.spawnFloatText("🛡 ЭГИДА -85%!", "#38bdf8");
-          this.addCLog("sys", "✦ [SS • Зеркало Эгиды] Барьер -85% урона + отражение 140% урона обратно во врага!");
+          SL.ui.spawnFloatText("🛡 ЭГИДА -70%!", "#38bdf8");
+          this.addCLog("sys", "✦ [SS • Зеркало Эгиды] Барьер -70% урона + отражение 80% атаки обратно во врага!");
         } else if (sp === "singularity") {
           var burnMp = Math.floor(s.mp * 0.40);
           s.mp -= burnMp;
-          var r3 = this.calcDamage({ dmgMult: 3.8, stat: "int", ignoreArmor: true });
-          var d3 = Math.floor((r3.dmg + burnMp * 2.5) * (e.isHorde ? 3.0 : 1.0));
+          var r3 = this.calcDamage({ dmgMult: 4.1, stat: "int", ignoreArmor: true });
+          var d3 = Math.floor((r3.dmg + burnMp * 2.5) * (e.isHorde ? 2.6 : 1.0));
           e.hp -= d3;
           this.addMomentum(35);
           SL.ui.playSlash("violet"); SL.ui.triggerShake(); SL.ui.spawnFloatText("🌌 -" + d3, "#c084fc");
           this.addCLog("sys", "✦ [SS • Сингулярность Пустоты] Сожжено " + burnMp + " MP → -" + d3 + " чистой магии, +35% Импульса!");
         } else if (sp === "time_rewind") {
-          var hAmt = Math.floor(s.maxHp * 0.70), mAmt = Math.floor(s.maxMp * 0.40);
+          var hAmt = Math.floor(s.maxHp * 0.65), mAmt = Math.floor(s.maxMp * 0.35);
           s.hp = Math.min(s.maxHp, s.hp + hAmt);
           s.mp = Math.min(s.maxMp, s.mp + mAmt);
           s.injuries = [];
           e.charging = false;
           if (this.getActiveAllies) {
-            this.getActiveAllies().forEach(function(m) { m.hp = Math.min(m.maxHp, m.hp + Math.floor(m.maxHp * 0.60)); });
+            this.getActiveAllies().forEach(function(m) { m.hp = Math.min(m.maxHp, m.hp + Math.floor(m.maxHp * 0.55)); });
           }
           SL.ui.spawnFloatText("⏳ +" + hAmt + " HP!", "#10b981");
           this.addCLog("sys", "✦ [SS • Перемотка Времени] +" + hAmt + " HP, +" + mAmt + " MP, травмы сняты, отряд исцелён, ульта врага сорвана!");
         } else if (sp === "between_seconds") {
-          var r5 = this.calcDamage({ dmgMult: 3.9, stat: "agi", ignoreArmor: true, bonusCrit: 100 });
+          var r5 = this.calcDamage({ dmgMult: 4.1, stat: "agi", ignoreArmor: true, bonusCrit: 100 });
           e.hp -= r5.dmg;
           e.bleedTurns = 4;
           c.dodgeNext = true;
           SL.ui.playSlash("violet"); SL.ui.triggerShake(); SL.ui.spawnFloatText("🗡 КРИТ -" + r5.dmg, "#f43f5e");
           this.addCLog("sys", "✦ [SS • Разрез Между Секундами] -" + r5.dmg + " чистого крита, кровоток 4 х., полное уклонение!");
         } else if (sp === "starfall") {
-          var r6 = this.calcDamage({ dmgMult: 3.5, stat: "agi", pierce: true, bonusCrit: 25 });
-          var d6 = e.isHorde ? Math.floor(r6.dmg * 3.2) : r6.dmg;
+          var r6 = this.calcDamage({ dmgMult: 4.0, stat: "agi", pierce: true, bonusCrit: 25 });
+          var d6 = e.isHorde ? Math.floor(r6.dmg * 3.0) : r6.dmg;
           e.hp -= d6;
           c.markedTurns = Math.max(c.markedTurns || 0, 3);
-          this.damagePoise(e, 75);
+          this.damagePoise(e, 90);
           SL.ui.playSlash("blue"); SL.ui.triggerShake(); SL.ui.spawnFloatText("🌠 -" + d6, "#fbbf24");
-          this.addCLog("sys", "✦ [SS • Звёздный Дождь] -" + d6 + " HP" + (e.isHorde ? " (ШКВАЛ ПО ОРДЕ!)" : "") + ", Метка 3 х., -75 Стойки!");
+          this.addCLog("sys", "✦ [SS • Звёздный Дождь] -" + d6 + " ОЗ" + (e.isHorde ? " (ШКВАЛ ПО ОРДЕ!)" : "") + ", Метка 3 х., -90 Стойки!");
         } else if (sp === "system_hack") {
           var isLateH = !!(c.isBoss || c.isMonarch || c.isRift130 || c.isPantheon130 || c.isOuterRift130);
           var pctDmg = isLateH ? Math.min(Math.floor(e.hp * 0.04), Math.max(250, SL.core.state.getPowerRating() * 4)) : Math.max(25, Math.floor(e.hp * 0.14));
@@ -554,7 +554,7 @@ SL.core.skillsReform.initSkillsCatalog();
           c.markedTurns = Math.max(c.markedTurns || 0, 3);
           if (!e._hackedGold) { e._hackedGold = true; e.gold = Math.round((e.gold || 20) * 2.0); }
           SL.ui.playSlash("blue"); SL.ui.spawnFloatText("👁 ВЗЛОМ -" + pctDmg, "#38bdf8");
-          this.addCLog("sys", "✦ [SS • Взлом Ядра Системы] Срезано 18% HP (-" + pctDmg + "), враг ОГЛУШЁН, Метка 3 х., Золото с цели ×2!");
+          this.addCLog("sys", "✦ [SS • Взлом Ядра Системы] Срезано " + (isLateH ? "4% (Владыка)" : "14%") + " ОЗ (-" + pctDmg + "), " + (isLateH ? "-180 Стойки" : "враг ОГЛУШЁН") + ", Метка 3 х., Золото ×2!");
         }
 
         if (e.isHorde) {
@@ -627,8 +627,8 @@ SL.core.skillsReform.initSkillsCatalog();
       var hadCd = Object.keys(c.cooldowns || {}).some(function(k) { return c.cooldowns[k] > 0; });
       if (hadCd) {
         Object.keys(c.cooldowns).forEach(function(k) { c.cooldowns[k] = Math.max(0, (c.cooldowns[k] || 0) - 2); });
-        SL.ui.spawnFloatText("⏳ КД СБРОШЕНЫ!", "#c084fc");
-        this.addCLog("sys", "✦ [SS • Хроно-Резонанс] Время свернулось — перезарядки ВСЕХ твоих навыков обнулены!");
+        SL.ui.spawnFloatText("⏳ КД -2 ХОДА!", "#c084fc");
+        this.addCLog("sys", "✦ [SS • Хроно-Резонанс] Время свернулось — перезарядки ВСЕХ навыков сокращены на -2 хода!");
       }
     }
     if (c.enemy && c.enemy.hp <= 0) {

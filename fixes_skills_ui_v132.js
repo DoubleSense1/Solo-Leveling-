@@ -224,7 +224,7 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
         sk.name = "Танец Смерти A-класса";
       }
       if (sk.desc) sk.desc = ruStatsText(sk.desc);
-      if (sk.isUniqueSS || sk.isSoloMythic || sk.isLootboxMythic) return;
+      if (sk.isUniqueSS || sk.isEliteSS || sk.isSoloMythic || sk.isLootboxMythic) return;
 
       var eff = sk.effect || {};
       var rk = sk.rank || "E";
@@ -269,29 +269,32 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
 
   applyAllSkillRebalances();
 
-  if (SL.core.skillsReform && SL.core.skillsReform.isUniqueSSUnlocked) {
+  if (SL.core.skillsReform) {
+    SL.core.skillsReform.checkSSUnlock = function(sk, s) {
+      if (!sk || !sk.isUniqueSS || typeof sk.unlockProgress !== "function") return { ok: true, cur: 1, max: 1, extraNeed: null };
+      var pr = sk.unlockProgress(s) || { cur: 0, max: 1 };
+      var extraOk = sk._extraCheck132 ? !!sk._extraCheck132(s) : true;
+      return {
+        ok: (pr.cur >= pr.max) && extraOk,
+        cur: pr.cur,
+        max: pr.max,
+        extraNeed: pr.extraNeed || (!extraOk ? "Не выполнены доп. условия" : null)
+      };
+    };
     SL.core.skillsReform.isUniqueSSUnlocked = function(s, sk) {
       if (!s || !sk) return false;
-      if (sk._extraCheck132 && !sk._extraCheck132(s)) return false;
       if (sk.minLevel && (s.level || 1) < sk.minLevel) return false;
-      if (typeof sk.unlockProgress === "function") {
-        var pr = sk.unlockProgress(s);
-        return pr.cur >= pr.max;
-      }
-      return true;
+      return SL.core.skillsReform.checkSSUnlock(sk, s).ok;
     };
   }
 
   // 2. МЯГКИЕ КАПЫ СТАКИНГА ПАССИВОК + ЗАЩИТА МОНАРХОВ ОТ СЛУЧАЙНОГО СТАНА
+  // Капы пассивок перенесены в patch_v133_skills_balance.js с разделением базы и Перековки/NG+
   var origPass132 = SL.core.state.getPassiveTotals;
   SL.core.state.getPassiveTotals = function() {
     var p = origPass132.call(this);
     if (!p) return p;
-    if (p.atkPct > 145) p.atkPct = 145;
-    if (p.magicPct > 145) p.magicPct = 145;
-    if (p.hpPct > 165) p.hpPct = 165;
-    if (p.crit > 65) p.crit = 65;
-    if (p.dodge > 38) p.dodge = 38;
+    if (p.dodge > 42) p.dodge = 42;
     if (p.lifesteal > 0.28) p.lifesteal = 0.28;
     return p;
   };

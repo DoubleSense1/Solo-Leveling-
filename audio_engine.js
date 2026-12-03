@@ -551,7 +551,7 @@ SL.core.audio = {
     var scr = st.screen, s = st.run;
 
     if (scr === "title" || scr === "create" || scr === "saves" || scr === "loads") return "title";
-    if (scr === "defeat") return null;
+    if (scr === "defeat" || scr === "exited") return null;
     if (scr === "profile") return "skills";
 
     if (scr === "combat" && s && s.combat) {

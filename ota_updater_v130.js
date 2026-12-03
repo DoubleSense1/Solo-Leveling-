@@ -4,8 +4,8 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
 // ПАТЧ v1.3.1 (ЧАСТЬ 5): АВТООБНОВЛЕНИЯ (OTA / APK ПОВЕРХ) + ФИКС КАРТИНОК assets/img/
 // ==========================================
 (function() {
-  var LOCAL_VERSION_CODE = 1320;
-  var LOCAL_VERSION_NAME = "1.3.2";
+  var LOCAL_VERSION_CODE = 1340;
+  var LOCAL_VERSION_NAME = "1.3.4";
   var DEFAULT_REPO_SLUG = "YOUR_GITHUB_USER/YOUR_REPO_NAME";
 
   // ИСПРАВЛЕНО (БАГ 6): banners_v096 теперь сначала проверяет assets/img/<file>, затем assets/<file>, затем ./<file>!
@@ -158,11 +158,11 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
   }
 
   if (SL.core && SL.core.state) {
-    SL.core.state.VERSION = "1.3.2";
+    SL.core.state.VERSION = "1.3.4";
     var origMigFinal = SL.core.state.migrateRun;
     SL.core.state.migrateRun = function(raw) {
       var s = origMigFinal.call(this, raw);
-      s.version = "1.3.2";
+      s.version = "1.3.4";
       return s;
     };
   }
@@ -173,7 +173,7 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
     SL.ui.viewTitle = function() {
       return origTitle130.call(this).replace(
         verRe,
-        "v1.3.2 • Баланс 25ч, Лейт-Монархи, Бездна/Пантеон/NG+, Экономика 2.0+ и Автообновления"
+        "v1.3.4 • 700 Навыков (7×100), Выживаемость Магов, Мультихиты, Фикс Выхода и Багов"
       );
     };
   }
