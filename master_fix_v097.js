@@ -6,7 +6,7 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
 // Золотого Магазина и Мастера Новой Игры за один проход!
 // ==========================================
 if (SL.core && SL.core.state) {
-  SL.core.state.VERSION = "0.9.7";
+  SL.core.state.VERSION = "0.9.8";
 }
 
 SL.core.stability97 = {
@@ -78,7 +78,7 @@ SL.core.stability97 = {
     if (this.guardPrisonBlock("Системный Арсенал")) return;
     SL.core.state.screen = "main";
     SL.core.state.tab = "shop";
-    if (SL.core.goldShop) SL.core.goldShop._mode = "bag";
+    if (SL.core.goldShop) SL.core.goldShop._mode = "owned";
     if (SL.core.uiHubs) SL.core.uiHubs.shopView = "gold_shop";
     SL.ui.render();
     window.scrollTo(0, 0);
@@ -93,7 +93,7 @@ SL.core.stability97 = {
   SL.core.state.migrateRun = function(raw) {
     var s = origMig97.call(this, raw);
     SL.core.stability97.sanitizeRun(s);
-    s.version = "0.9.7";
+    s.version = "0.9.8";
     return s;
   };
 
@@ -335,7 +335,7 @@ SL.core.stability97 = {
   SL.ui.viewTitle = function() {
     return origViewTitle97.call(this).replace(
       /v0\.\d+\.\d+[^<"]*/,
-      "v0.9.7 • Стабильная сборка (12 исправлений, Баннеры, Бой 3.5, Тюрьма)"
+      "v0.9.8 • Единая Экипировка Героя, Продажа ₩/🪙 и Аукцион (раз в 7 дн.)"
     );
   };
 })();
