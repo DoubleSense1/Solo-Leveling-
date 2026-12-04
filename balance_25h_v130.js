@@ -204,7 +204,7 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
         '</div>';
       }).join("");
 
-      var alchHtml = SL.data.alchemy130.map(function(rec) {
+      var alchHtml = SL.data.alchemy130.filter(function(rec) { return rec.id !== 'mana_shackle'; }).map(function(rec) {
         var qty = s.bal130.alchemy[rec.id] || 0;
         return '<div class="card row-between" style="font-size:12px;gap:8px;">' +
           '<div><b>' + rec.ico + ' ' + rec.name + '</b> <span class="pill">×' + qty + '</span>' +

@@ -143,6 +143,7 @@ SL.core.rankings = {
         // ГИБЕЛЬ В ПРОРЫВЕ ВРАТ (~4% на выбранного, никогда не трогает S-рангов и ключевых героев)
         if (s.deadHunters.indexOf(pick.id) === -1) {
           s.deadHunters.push(pick.id);
+          if (SL.core.murderWantedFix && SL.core.murderWantedFix.markNonPlayerDeath) SL.core.murderWantedFix.markNonPlayerDeath(s, pick.id);
           var deadMsg = "☠ ПРОРЫВ ВРАТ: Охотник " + pick.name + " [" + snapBefore.officialRank + ", " + snapBefore.guild + "] погиб в подземелье!";
           this.pushFeed(s, "ГИБЕЛЬ", deadMsg);
           s.news.unshift({ day: s.day, tag: "ТРАГЕДИЯ", kind: "world", headline: deadMsg });

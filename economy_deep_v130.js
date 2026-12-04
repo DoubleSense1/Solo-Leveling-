@@ -70,31 +70,10 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
         s.won += Math.round(chainIncome * (1 - (monDeb.incomePenalty || 0)));
       }
 
-      // ИСПРАВЛЕНО (БАГ 1): Реальный вызов SL.core.assoc.reportCrime при аудите офшоров!
-      if (e.offshoreRate > 0) {
-        e.suspicion = Math.min(100, (e.suspicion || 0) + Math.round(e.offshoreRate * 48));
-        if (e.suspicion >= 100) {
-          e.suspicion = 20;
-          var fine = Math.max(250000, Math.round(s.won * 0.14));
-          s.won = Math.max(0, s.won - fine);
-          if (SL.core.assoc && SL.core.assoc.reportCrime) {
-            SL.core.assoc.reportCrime("serious", "Вскрытие офшоров при аудите Ассоциации");
-          }
-          SL.core.state.addLog("bad", "⚖️ [АУДИТ ОФШОРОВ!] Штраф -₩" + fine.toLocaleString("ru-RU") + " и рост Розыска!");
-          SL.ui.toast("⚖️ АУДИТ ОФШОРОВ! Штраф -₩" + fine.toLocaleString("ru-RU"), "danger");
-        }
-      } else {
-        e.suspicion = Math.max(0, (e.suspicion || 0) - 5);
-      }
-
-      var taxRate = this.getProgressiveTaxRate(s);
-      var wealthTax = s.won > 5000000 ? Math.round((s.won - 5000000) * (taxRate * 0.08)) : 0;
-      if (wealthTax > 0) {
-        s.won = Math.max(0, s.won - wealthTax);
-        e.lastTaxPaid = wealthTax;
-      } else {
-        e.lastTaxPaid = 0;
-      }
+      // Экономика 2.0+ отключена в v1.3.7: сбрасываем скрытые офшоры/подозрения и убираем скрытый налог
+      e.offshoreRate = 0;
+      e.suspicion = 0;
+      e.lastTaxPaid = 0;
       e.bountiesDoneDay = 0;
     },
 
@@ -336,12 +315,9 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
   SL.ui.tabCity = function() {
     var html = origTabCityEc.call(this);
     var s = SL.core.state.run;
-    if (s) {
-      SL.core.econ130.ensureFields(s);
-      var w = SL.core.balance130 ? SL.core.balance130.getWeather(s) : { ico: "🌤", name: "Штиль" };
-      var btn = '<div class="grid-2" style="margin-bottom:8px;">' +
-        '<button class="btn btn-gold" style="min-height:44px;font-size:12px;" onclick="SL.core.econ130.openEconomyModal()">💰 Экономика 2.0+ (' + w.ico + ')</button>' +
-        '<button class="btn btn-violet" style="min-height:44px;font-size:12px;" onclick="SL.core.balance130.openForgeAlchemyModal()">⚒ Перековка & Алхимия</button>' +
+    if (s && SL.core.balance130 && SL.core.balance130.openForgeAlchemyModal) {
+      var btn = '<div style="margin-bottom:8px;">' +
+        '<button class="btn btn-violet" style="min-height:44px;font-size:12px;" onclick="SL.core.balance130.openForgeAlchemyModal()">⚒ Перековка & Алхимия Боссов</button>' +
       '</div>';
       html = btn + html;
     }

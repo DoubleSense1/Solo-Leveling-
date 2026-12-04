@@ -433,22 +433,22 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
     } catch (e) {}
   })();
 
-  // 11. ВЕРСИЯ v1.3.5
+  // 11. ВЕРСИЯ v1.3.7
   if (SL.core && SL.core.state) {
     var origMig133 = SL.core.state.migrateRun;
     SL.core.state.migrateRun = function(raw) {
       var s = origMig133.call(this, raw);
-      if (s) s.version = "1.3.5";
+      if (s) s.version = "1.3.7";
       return s;
     };
-    SL.core.state.VERSION = "1.3.5";
+    SL.core.state.VERSION = "1.3.7";
   }
   if (SL.ui && SL.ui.viewTitle) {
     var origTitle133 = SL.ui.viewTitle;
     SL.ui.viewTitle = function() {
       return origTitle133.call(this).replace(
         /v[01]\.\d+\.\d+[^<"]*/,
-        "v1.3.5 • 700 Навыков (7×100), Выживаемость Магов, Боёвка 3.0 Мультихиты и Фикс Выхода"
+        "v1.3.7 • 700 Навыков (7×100), Выживаемость Магов, Боёвка 3.0 Мультихиты и Фикс Выхода"
       );
     };
   }

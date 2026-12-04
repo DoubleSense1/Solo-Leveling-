@@ -33,11 +33,19 @@ SL.core.murderWantedFix = {
     a._seenHumanKills = (s.humansKilled || 0) + (s.huntersKilled || 0) + (s.killsHumans || 0);
   },
 
+  markNonPlayerDeath: function(s, npcId) {
+    if (!s || !npcId || !SL.core.assoc) return;
+    SL.core.assoc.ensureFields(s);
+    var a = s.assocState;
+    if (!Array.isArray(a._seenDeadIds)) a._seenDeadIds = [];
+    if (a._seenDeadIds.indexOf(npcId) === -1) a._seenDeadIds.push(npcId);
+  },
+
   checkNewMurders: function(s, sourceLabel) {
     if (!s || !SL.core.assoc) return;
     SL.core.assoc.ensureFields(s);
     var a = s.assocState;
-    if (!Array.isArray(a._seenDeadIds)) {
+    if (!Array.isArray(a._seenDeadIds) || typeof a._seenHumanKills !== "number") {
       this.syncSnapshot(s);
       return;
     }
@@ -47,7 +55,12 @@ SL.core.murderWantedFix = {
     var curKills = (s.humansKilled || 0) + (s.huntersKilled || 0) + (s.killsHumans || 0);
     var killDelta = curKills - (a._seenHumanKills || 0);
 
-    if (!newDead.length && killDelta <= 0) return;
+    // ФИКС v1.3.6: Фоновая гибель NPC в прорыве Врат (rankings.js) или гибель союзника от монстров (raids.js)
+    // добавляет id в s.deadHunters, но НЕ увеличивает s.humansKilled! Игрок не виноват — просто обновляем снимок!
+    if (killDelta <= 0) {
+      if (newDead.length > 0) a._seenDeadIds = deadArr.slice();
+      return;
+    }
 
     // Обновляем снимок сразу, чтобы не сработать дважды!
     this.syncSnapshot(s);
@@ -61,14 +74,15 @@ SL.core.murderWantedFix = {
     if (c && (c.isBetrayalFight || c.isPrisonFight || c.isMonarch)) return;
     if (g && g.isPrisonFight) return;
 
-    // Определяем имя жертвы (если есть в SL.data.hunters)
+    // Определяем имя жертвы (из newDead или последнего добавленного в deadHunters)
+    var victimId = newDead.length > 0 ? newDead[0] : (deadArr.length > 0 ? deadArr[deadArr.length - 1] : null);
     var victimName = "охотника";
-    if (newDead.length > 0 && Array.isArray(SL.data.hunters)) {
-      var vObj = SL.data.hunters.find(function(h) { return h && h.id === newDead[0]; });
+    if (victimId && Array.isArray(SL.data.hunters)) {
+      var vObj = SL.data.hunters.find(function(h) { return h && h.id === victimId; });
       if (vObj && vObj.name) victimName = vObj.name;
     }
 
-    // 100% ГАРАНТИРОВАННОЕ ПОВЫШЕНИЕ РОЗЫСКА ЗА УБИЙСТВО ЧЕЛОВЕКА (через Профиль / Покушение)!
+    // 100% ГАРАНТИРОВАННОЕ ПОВЫШЕНИЕ РОЗЫСКА ТОЛЬКО ЗА РЕАЛЬНОЕ УБИЙСТВО ЧЕЛОВЕКА ИГРОКОМ!
     SL.core.assoc.reportCrime("murder", (sourceLabel || ("убийство " + victimName + " через покушение в Сеуле (100%)")));
   }
 };

@@ -423,6 +423,7 @@ SL.core.raid.killRaidNpcPermanently = function(npcId, reason) {
   var s = SL.core.state.run;
   if (!s || !npcId) return;
   if (s.deadHunters.indexOf(npcId) === -1) s.deadHunters.push(npcId);
+  if (SL.core.murderWantedFix && SL.core.murderWantedFix.markNonPlayerDeath) SL.core.murderWantedFix.markNonPlayerDeath(s, npcId);
   s.party = (s.party || []).filter(function(pid) { return pid !== npcId; });
   if (s.currentGate && Array.isArray(s.currentGate.raidSquad)) {
     s.currentGate.raidSquad.forEach(function(m) {
