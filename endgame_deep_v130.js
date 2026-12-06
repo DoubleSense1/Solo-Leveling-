@@ -47,13 +47,34 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
       return s.endgame130.mythicsCrafted.filter(function(x) { return x.kind === "armor"; });
     },
 
+    getMythicArtifacts: function(s) {
+      if (!s || !s.endgame130 || !s.endgame130.mythicsCrafted) return [];
+      return s.endgame130.mythicsCrafted.filter(function(x) { return x.kind === "artifact"; });
+    },
+
+    getMythicCraftCost: function(s, kind) {
+      this.ensureFields(s);
+      var cnt = (s.endgame130.mythicsCrafted || []).filter(function(x) {
+        if (kind === "weapon" || kind === "armor") return x.kind === kind;
+        return x.kind === "artifact" && x.slot === kind;
+      }).length;
+      var tier = cnt + 1;
+      var isArt = (kind === "ring" || kind === "amulet" || kind === "rune");
+      return {
+        tier: tier,
+        ess: (isArt ? 320 : 400) + (tier - 1) * 180,
+        gold: (isArt ? 14000 : 18000) + (tier - 1) * 9000,
+        won: (isArt ? 3500000 : 4500000) + (tier - 1) * 2200000
+      };
+    },
+
     startRiftFloor: function(floor) {
       var s = SL.core.state.run; if (!s) return;
       if (SL.core.stability97 && SL.core.stability97.guardPrisonBlock("Разлом Бездны")) return;
       this.ensureFields(s);
       if (s.currentGate) { SL.ui.toast("Заверши текущие Врата!", "danger"); return; }
-      var unlocked = (s.defeatedMonarchs && s.defeatedMonarchs.indexOf("mon_yogumunt") !== -1) || s.level >= 34;
-      if (!unlocked) { SL.ui.toast("Разлом Бездны открывается после Йогмунта или на Ур.34+!", "danger"); return; }
+      var unlocked = (s.defeatedMonarchs && s.defeatedMonarchs.indexOf("mon_yogumunt") !== -1) || SL.core.state.getPowerRating() >= 3200;
+      if (!unlocked) { SL.ui.toast("Разлом Бездны открывается после Йогмунта или при Мощи ≥ 3 200!", "danger"); return; }
 
       var fl = Math.max(1, floor || (s.endgame130.riftMaxFloor + 1));
       var ng = s.endgame130.ngPlusLevel || 0;
@@ -72,10 +93,10 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
         ePoise = Math.round((bm.poise || 500) * 1.15);
       } else {
         eName = "🌌 Страж Бездны [Этаж " + fl + "]";
-        eHp = Math.round(95000 * scale);
-        eAtk = Math.round(850 * scale);
-        eDef = Math.round(420 * scale);
-        ePoise = Math.round(420 + fl * 12);
+        eHp = Math.round(195000 * scale);
+        eAtk = Math.round(1650 * scale);
+        eDef = Math.round(780 * scale);
+        ePoise = Math.round(560 + fl * 16);
       }
       if (muts.some(function(m) { return m.id === "iron_curtain"; })) eDef = Math.round(eDef * 1.75);
 
@@ -149,7 +170,7 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
       var wave = (s.endgame130.outerRiftsCleared || 0) + 1;
       var ng = s.endgame130.ngPlusLevel || 0;
       var scale = 1 + wave * 0.28 + ng * 0.55;
-      var eHp = Math.round(1250000 * scale);
+      var eHp = Math.round(2650000 * scale);
       s.currentGate = { id: "outer_" + wave, isCrisis: true, rank: "SS", district: "🌠 ВНЕШНИЙ РАЗЛОМ #" + wave, room: 1, roomsTotal: 1, minibossRooms: [], isRed: true, raidSquad: [], lootGold: 0, lootStones: 0 };
       SL.core.state.recalcDerived(false);
       s.combat = {
@@ -158,9 +179,9 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
         riftMutators: [SL.data.riftMutators130[2]],
         enemy: {
           id: "itarim_" + wave, name: "🌠 Апостол Внешних Богов (Итарим #" + wave + ")", baseName: "Апостол Итарима", rank: "SS",
-          hp: eHp, maxHp: eHp, atk: Math.round(3500 * scale), baseAtk: Math.round(3500 * scale),
-          def: Math.round(1550 * scale), crit: 40, gold: 120000 * wave, won: 18000000 * wave, exp: 35000, stones: 150,
-          isHorde: false, count: 1, maxCount: 1, poise: 1450, maxPoise: 1450, brokenTurns: 0,
+          hp: eHp, maxHp: eHp, atk: Math.round(7200 * scale), baseAtk: Math.round(7200 * scale),
+          def: Math.round(3100 * scale), crit: 42, gold: 150000 * wave, won: 25000000 * wave, exp: 45000, stones: 250,
+          isHorde: false, count: 1, maxCount: 1, poise: 1750, maxPoise: 1750, brokenTurns: 0,
           telegraph: "Апостол Итарима обрушивает Коллапс Внешних Звёзд!", specialMult: 2.4,
           charging: false, stunned: false, bleedTurns: 0
         },
@@ -176,35 +197,63 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
     craftMythicItem: function(kind) {
       var s = SL.core.state.run; if (!s) return;
       this.ensureFields(s); SL.core.balance130.ensureFields(s);
-      var tier = s.endgame130.mythicsCrafted.length + 1;
-      var costEss = 400 + (tier - 1) * 200;
-      var costGold = 18000 + (tier - 1) * 10000;
-      var costWon = 4500000 + (tier - 1) * 2500000;
-      if (s.bal130.riftEssence < costEss || s.gold < costGold || s.won < costWon) {
-        SL.ui.toast("Нужно: " + costEss + " ✦, " + costGold.toLocaleString("ru-RU") + " 🪙 и ₩" + costWon.toLocaleString("ru-RU"), "danger");
+      var cost = this.getMythicCraftCost(s, kind);
+      var tier = cost.tier;
+      if (s.bal130.riftEssence < cost.ess || s.gold < cost.gold || s.won < cost.won) {
+        SL.ui.toast("Нужно: " + cost.ess + " ✦, " + cost.gold.toLocaleString("ru-RU") + " 🪙 и ₩" + cost.won.toLocaleString("ru-RU"), "danger");
         return;
       }
-      s.bal130.riftEssence -= costEss; s.gold -= costGold; s.won -= costWon;
+      s.bal130.riftEssence -= cost.ess; s.gold -= cost.gold; s.won -= cost.won;
+      var uidSuffix = tier + "_" + (Date.now() % 10000);
       var item;
       if (kind === "weapon") {
         item = {
-          id: "myth_w_" + tier, rank: "SS", kind: "weapon",
-          name: "🌌 Мифический Клинок Бездны +" + tier,
-          atk: 1650 + tier * 380, crit: 42 + tier * 2,
-          bonusStr: 24 + tier * 6, bonusAgi: 24 + tier * 6, bonusInt: 24 + tier * 6, bonusPer: 24 + tier * 6,
-          lifesteal: 0.14, price: 0,
-          desc: "Синтезированный Мифик Бездны уровня " + tier + " (переносится в NG+!)."
+          id: "myth_w_" + uidSuffix, rank: "SS", kind: "weapon", isMythicCraft: true,
+          name: "🌌 Мифический Клинок Бездны T" + tier,
+          atk: 1750 + tier * 420, crit: Math.min(52, 42 + tier * 2),
+          bonusStr: 24 + tier * 7, bonusAgi: 24 + tier * 7, bonusInt: 24 + tier * 7, bonusPer: 24 + tier * 7,
+          lifesteal: 0.15, price: 0,
+          desc: "Синтезированный Мифик Бездны (Тир " + tier + "). Хранится в «Моих вещах» и переносится в NG+!"
         };
         s.endgame130.mythicsCrafted.push(item); s.weaponId = item.id;
-      } else {
+      } else if (kind === "armor") {
         item = {
-          id: "myth_a_" + tier, rank: "SS", kind: "armor",
-          name: "🌌 Мифический Доспех Владыки +" + tier,
-          def: 760 + tier * 180, hp: 5200 + tier * 1400, mp: 320 + tier * 80, dodge: 14 + tier,
+          id: "myth_a_" + uidSuffix, rank: "SS", kind: "armor", isMythicCraft: true,
+          name: "🌌 Мифический Доспех Владыки T" + tier,
+          def: 780 + tier * 200, hp: 5400 + tier * 1500, mp: 340 + tier * 90, dodge: Math.min(26, 14 + tier),
           price: 0,
-          desc: "Синтезированная Мифическая броня уровня " + tier + " (переносится в NG+!)."
+          desc: "Синтезированная Мифическая броня (Тир " + tier + "). Хранится в «Моих вещах» и переносится в NG+!"
         };
         s.endgame130.mythicsCrafted.push(item); s.armorId = item.id;
+      } else if (kind === "ring") {
+        item = {
+          id: "myth_ring_" + uidSuffix, rank: "SS", kind: "artifact", slot: "ring", isMythicCraft: true,
+          name: "💍 Мифическое Кольцо Бездны T" + tier,
+          mods: { atkPct: 26 + tier * 5, crit: Math.min(32, 14 + tier * 2), per: 16 + tier * 4, str: 14 + tier * 4, goldPct: 22 + tier * 4, lifesteal: Math.min(0.14, 0.06 + tier * 0.01) },
+          price: 0,
+          desc: "Мифическое кольцо Разлома (Тир " + tier + "). Хранится в «Моих вещах» и переносится в NG+!"
+        };
+        s.endgame130.mythicsCrafted.push(item); s.ringId = item.id;
+      } else if (kind === "amulet") {
+        item = {
+          id: "myth_amulet_" + uidSuffix, rank: "SS", kind: "artifact", slot: "amulet", isMythicCraft: true,
+          name: "📿 Мифический Амулет Бездны T" + tier,
+          mods: { hpPct: 28 + tier * 6, def: 130 + tier * 45, dodge: Math.min(22, 9 + tier * 2), vit: 18 + tier * 4, injRes: Math.min(55, 22 + tier * 5) },
+          price: 0,
+          desc: "Мифический амулет Разлома (Тир " + tier + "). Хранится в «Моих вещах» и переносится в NG+!"
+        };
+        s.endgame130.mythicsCrafted.push(item); s.amuletId = item.id;
+      } else if (kind === "rune") {
+        item = {
+          id: "myth_rune_" + uidSuffix, rank: "SS", kind: "artifact", slot: "rune", isMythicCraft: true,
+          name: "🔮 Мифическая Руна Бездны T" + tier,
+          mods: { magicPct: 30 + tier * 6, mpPct: 30 + tier * 6, int: 20 + tier * 5, crit: Math.min(28, 12 + tier * 2), atkPct: 18 + tier * 4 },
+          price: 0,
+          desc: "Мифическая руна Ядра (Тир " + tier + "). Хранится в «Моих вещах» и переносится в NG+!"
+        };
+        s.endgame130.mythicsCrafted.push(item); s.runeId = item.id;
+      } else {
+        return;
       }
       SL.core.state.recalcDerived(false); SL.core.state.saveRun();
       SL.ui.toast("🌌 СИНТЕЗИРОВАН И НАДЕТ: " + item.name + "!", "gold");
@@ -269,10 +318,10 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
       SL.ui.openModal(
         '<div class="stack">' +
           '<div class="sys-title"><span class="txt-gold">[ 🌌 ЛЕЙТ-ГЕЙМ: БЕЗДНА, ПАНТЕОН И КУБОК ]</span><button class="btn-ghost" style="border:none;cursor:pointer;" onclick="SL.ui.closeModal()">✕</button></div>' +
-          '<div class="card row-between" style="font-size:12px;"><span>✦ Эссенция: <b class="txt-gold">' + s.bal130.riftEssence + '</b></span><span>⏳ Мир: <b class="txt-accent">NG+' + eg.ngPlusLevel + '</b></span></div>' +
+          '<div class="card row-between" style="font-size:12px;"><span>✦ Эссенция: <b class="txt-gold">' + s.bal130.riftEssence + '</b> • NG+' + eg.ngPlusLevel + '</span><button class="btn btn-gold" style="width:auto;padding:4px 8px;font-size:11px;" onclick="SL.core.endgameV144.openLateGameHub(\'tower\')">🏰 Башня/Сеты ▸</button></div>' +
           '<div class="card card-violet stack" style="gap:6px;">' +
             '<b>🌀 1. Бесконечный Разлом Бездны (Макс. этаж: ' + eg.riftMaxFloor + ')</b>' +
-            '<div class="txt-dim" style="font-size:11.5px;">Мутаторы этажа + Эхо-Монархи каждые 10 этажей (после Йогмунта или Ур.34+).</div>' +
+            '<div class="txt-dim" style="font-size:11.5px;">Мутаторы этажа + Эхо-Монархи каждые 10 этажей (после Йогмунта или при Мощи ≥ 3 200).</div>' +
             '<div class="grid-2">' +
               '<button class="btn btn-violet" onclick="SL.core.endgame130.startRiftFloor(' + nextFl + ')">▶ Этаж ' + nextFl + '</button>' +
               '<button class="btn btn-ghost" ' + (eg.riftMaxFloor < 1 ? 'disabled' : '') + ' onclick="SL.core.endgame130.startRiftFloor(' + Math.max(1, eg.riftMaxFloor) + ')">🔁 Фарм Эт.' + Math.max(1, eg.riftMaxFloor) + '</button>' +
@@ -283,14 +332,28 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
             '<b>🌠 3. Внешние Разломы: Апостолы Итарима (Пройдено: ' + eg.outerRiftsCleared + ')</b>' +
             '<button class="btn btn-gold" onclick="SL.core.endgame130.startOuterRift()">🌠 Вызов Апостолу #' + (eg.outerRiftsCleared + 1) + '</button>' +
           '</div>' +
-          '<div class="card stack" style="gap:6px;">' +
-            '<b>⚒ 4. Кузница Мификов (' + eg.mythicsCrafted.length + ') & Пробуждение Навыков</b>' +
-            '<div class="grid-2">' +
-              '<button class="btn btn-violet" style="font-size:11.5px;" onclick="SL.core.endgame130.craftMythicItem(\'weapon\')">⚔️ Синтез Клинка</button>' +
-              '<button class="btn btn-violet" style="font-size:11.5px;" onclick="SL.core.endgame130.craftMythicItem(\'armor\')">🛡 Синтез Брони</button>' +
-            '</div>' +
-            (eqSkills || '<div class="txt-dim" style="font-size:11.5px;">Экипируйте навыки в Профиле, чтобы пробудить их.</div>') +
-          '</div>' +
+          (function() {
+            var cW = SL.core.endgame130.getMythicCraftCost(s, "weapon");
+            var cA = SL.core.endgame130.getMythicCraftCost(s, "armor");
+            var cR = SL.core.endgame130.getMythicCraftCost(s, "ring");
+            var cAm = SL.core.endgame130.getMythicCraftCost(s, "amulet");
+            var cRu = SL.core.endgame130.getMythicCraftCost(s, "rune");
+            return '<div class="card stack" style="gap:6px;">' +
+              '<div class="row-between"><b>⚒ 4. Кузница Мификов (' + eg.mythicsCrafted.length + ')</b><button class="btn btn-ghost" style="width:auto;padding:4px 8px;font-size:11px;" onclick="SL.ui.closeModal();SL.core.goldShop.openGearManagerModal(\'ALL\')">🎒 Мои вещи</button></div>' +
+              '<div class="txt-dim" style="font-size:11px;">Все созданные мифики навсегда сохраняются в «Моих вещах» и переносятся в NG+!</div>' +
+              '<div class="grid-2">' +
+                '<button class="btn btn-violet" style="font-size:11px;padding:7px;" onclick="SL.core.endgame130.craftMythicItem(\'weapon\')">⚔️ Клинок T' + cW.tier + '<br><span style="font-size:10px;opacity:0.85;">' + cW.ess + '✦ • ' + (cW.gold/1000).toFixed(0) + 'к🪙 • ' + (cW.won/1000000).toFixed(1) + 'М₩</span></button>' +
+                '<button class="btn btn-violet" style="font-size:11px;padding:7px;" onclick="SL.core.endgame130.craftMythicItem(\'armor\')">🛡 Броня T' + cA.tier + '<br><span style="font-size:10px;opacity:0.85;">' + cA.ess + '✦ • ' + (cA.gold/1000).toFixed(0) + 'к🪙 • ' + (cA.won/1000000).toFixed(1) + 'М₩</span></button>' +
+              '</div>' +
+              '<div class="grid-3">' +
+                '<button class="btn btn-primary" style="font-size:10.5px;padding:6px;" onclick="SL.core.endgame130.craftMythicItem(\'ring\')">💍 Кольцо T' + cR.tier + '<br><span style="font-size:9.5px;opacity:0.85;">' + cR.ess + '✦ • ' + (cR.gold/1000).toFixed(0) + 'к🪙</span></button>' +
+                '<button class="btn btn-primary" style="font-size:10.5px;padding:6px;" onclick="SL.core.endgame130.craftMythicItem(\'amulet\')">📿 Амулет T' + cAm.tier + '<br><span style="font-size:9.5px;opacity:0.85;">' + cAm.ess + '✦ • ' + (cAm.gold/1000).toFixed(0) + 'к🪙</span></button>' +
+                '<button class="btn btn-primary" style="font-size:10.5px;padding:6px;" onclick="SL.core.endgame130.craftMythicItem(\'rune\')">🔮 Руна T' + cRu.tier + '<br><span style="font-size:9.5px;opacity:0.85;">' + cRu.ess + '✦ • ' + (cRu.gold/1000).toFixed(0) + 'к🪙</span></button>' +
+              '</div>' +
+              '<div style="font-size:12px;font-weight:800;color:#fcd34d;margin-top:4px;">⚡ Пробуждение Навыков (+28% урона)</div>' +
+              (eqSkills || '<div class="txt-dim" style="font-size:11.5px;">Экипируйте навыки в Профиле, чтобы пробудить их.</div>') +
+            '</div>';
+          })() +
           '<div class="card stack" style="gap:6px;border-color:rgba(168,85,247,0.6);">' +
             '<b>⏳ 5. Кубок Возрождения (NG+' + (eg.ngPlusLevel + 1) + ')</b>' +
             '<div class="txt-dim" style="font-size:11.5px;">Сохраняет Мифики, Титулы, Эссенцию и даёт +14% ко всем статам за уровень NG+!</div>' +
@@ -302,15 +365,21 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
   };
 
   var origAllW130 = SL.core.state.getAllWeapons;
-  SL.core.state.getAllWeapons = function() {
-    var base = origAllW130.call(this) || [];
-    var extra = SL.core.endgame130.getMythicWeapons(this.run);
+  SL.core.state.getAllWeapons = function(runArg) {
+    var base = origAllW130.call(this, runArg) || [];
+    var extra = SL.core.endgame130.getMythicWeapons(runArg || this.run);
     return extra.length ? base.concat(extra) : base;
   };
   var origAllA130 = SL.core.state.getAllArmors;
-  SL.core.state.getAllArmors = function() {
-    var base = origAllA130.call(this) || [];
-    var extra = SL.core.endgame130.getMythicArmors(this.run);
+  SL.core.state.getAllArmors = function(runArg) {
+    var base = origAllA130.call(this, runArg) || [];
+    var extra = SL.core.endgame130.getMythicArmors(runArg || this.run);
+    return extra.length ? base.concat(extra) : base;
+  };
+  var origAllArt130 = SL.core.state.getAllArtifacts;
+  SL.core.state.getAllArtifacts = function(runArg) {
+    var base = origAllArt130.call(this, runArg) || [];
+    var extra = SL.core.endgame130.getMythicArtifacts(runArg || this.run);
     return extra.length ? base.concat(extra) : base;
   };
 
@@ -367,7 +436,12 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
         c.enemy.atk = Math.round(mB.atk * mult); c.enemy.def = Math.round(mB.def * mult);
         c.enemy.poise = mB.poise; c.enemy.maxPoise = mB.poise;
         c.enemy.charging = true;
+        c.turn = 1;
         c._crysAwarded130 = false;
+        c._v97VicLock = false;
+        c._v97VicLockKey = null;
+        c._v87VictoryQueued = false;
+        c._v87VicLockKey = null;
         SL.core.combat.addCLog("bad", "🏛 ВТОРОЙ МОНАРХ ВСТУПИЛ В БОЙ: " + mB.ico + " " + mB.name + "!");
         SL.ui.toast("🏛 ВТОРАЯ ВОЛНА ПАНТЕОНА: " + mB.name + "!", "danger");
         SL.core.state.saveRun();

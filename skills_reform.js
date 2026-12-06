@@ -34,9 +34,9 @@ window.SL.data.uniqueSSSkills = [
     costGold: 6500, isUniqueSS: true,
     desc: "Сокрушающий разрез (×3.6 от STR, игнор 50% брони, ×2.2 по Ордам). МГНОВЕННО обнуляет 100% Стойки врага и оглушает цель!",
     effect: { dmgMult: 3.6, stat: "str", pierce: true, ssSpecial: "horizon_split" },
-    unlockDesc: "Совершить ≥ 15 Пробитий Стойки врагов в боях",
+    unlockDesc: "Победить ≥ 15 Боссов в боях",
     unlockProgress: function(s) {
-      var cur = (s.questStats && s.questStats.poiseBreaks) ? s.questStats.poiseBreaks : 0;
+      var cur = s.bossesKilled || 0;
       return { cur: Math.min(15, cur), max: 15 };
     }
   },
@@ -416,7 +416,7 @@ SL.core.skillsReform.initSkillsCatalog();
       var owned = s.ownedSkills.indexOf(sk.id) !== -1;
       var equipped = s.equippedSkills.indexOf(sk.id) !== -1;
       var lockedJW = sk.requiresJinWooDead && !s.jinwooDead;
-      var lvlOk = s.level >= sk.minLevel;
+      var reqPow = SL.core.state.getSkillMinPower ? SL.core.state.getSkillMinPower(sk) : 0; var lvlOk = SL.core.state.getPowerRating() >= reqPow;
       var karmaOk = s.karma >= (typeof sk.minKarma === "number" ? sk.minKarma : -100) && s.karma <= (typeof sk.maxKarma === "number" ? sk.maxKarma : 100);
       var ssChk = SL.core.skillsReform.checkSSUnlock(sk, s);
       var clMeta = SL.core.skillsReform.getClassMeta(sk.classKey);
@@ -434,7 +434,7 @@ SL.core.skillsReform.initSkillsCatalog();
           '<button class="btn btn-primary" style="width:auto;padding:5px 9px;font-size:11px;" onclick="SL.ui.goScreen(\'profile\')">Настроить в Профиле</button></div>';
       } else if (lockedJW) btn = '<button class="btn btn-violet" disabled>🔒 ТОЛЬКО ПОСЛЕ УБИЙСТВА СОН ДЖИН-ВУ</button>';
       else if (!ssChk.ok) btn = '<button class="btn btn-ghost" disabled>🔒 УСЛОВИЕ SS НЕ ВЫПОЛНЕНО</button>';
-      else if (!lvlOk) btn = '<button class="btn btn-ghost" disabled>🔒 Нужен Уровень ' + sk.minLevel + '</button>';
+      else if (!lvlOk) btn = '<button class="btn btn-ghost" disabled>🔒 Нужна Мощь ' + reqPow.toLocaleString("ru-RU") + '</button>';
       else if (!karmaOk) btn = '<button class="btn btn-ghost" disabled>🔒 Неподходящая Карма</button>';
       else btn = '<button class="btn btn-gold" ' + (s.gold >= sk.costGold ? "" : "disabled") + ' onclick="SL.ui.buySkill(\'' + sk.id + '\')">КУПИТЬ ЗА 🪙 ' + sk.costGold.toLocaleString("ru-RU") + '</button>';
 
@@ -442,7 +442,7 @@ SL.core.skillsReform.initSkillsCatalog();
       return '<div class="card ' + (sk.isUniqueSS ? "card-violet" : "") + ' stack" style="' + (sk.isUniqueSS ? "border-color:var(--gold);" : (sk.isEliteSS ? "border-color:rgba(192,132,252,0.55);" : "")) + '">' +
         '<div class="row-between"><div><span class="rank-badge rank-' + sk.rank + '">' + sk.rank + '</span> <b>' + sk.name + '</b>' + ssTag + '</div>' +
         '<span class="pill ' + (sk.type === "passive" ? "pill-gold" : "pill-violet") + '">' + (sk.type === "passive" ? "Пассив" : sk.mpCost + " Маны" + (sk.cd ? " • КД " + sk.cd : "")) + '</span></div>' +
-        '<div class="row-between txt-dim" style="font-size:10.5px;"><span>' + clMeta.ico + ' <b>' + clMeta.lbl + '</b> • ' + sk.school + '</span><span>Мин. Ур.' + sk.minLevel + '</span></div>' +
+        '<div class="row-between txt-dim" style="font-size:10.5px;"><span>' + clMeta.ico + ' <b>' + clMeta.lbl + '</b> • ' + sk.school + '</span><span>' + (reqPow > 0 ? ('Мощь ' + reqPow.toLocaleString("ru-RU") + '+') : 'Без порога') + '</span></div>' +
         '<div style="font-size:12px;color:#cbd5e1;">' + sk.desc + '</div>' +
         ssCondHtml + btn + '</div>';
     }).join("");
@@ -462,7 +462,8 @@ SL.core.skillsReform.initSkillsCatalog();
     if (sk.requiresJinWooDead && !s.jinwooDead) { SL.ui.toast("Доступно только после убийства Сон Джин-Ву!", "danger"); return; }
     var ssChk = SL.core.skillsReform.checkSSUnlock(sk, s);
     if (!ssChk.ok) { SL.ui.toast("Не выполнено условие открытия SS: " + sk.unlockDesc, "danger"); return; }
-    if (s.level < sk.minLevel) { SL.ui.toast("Нужен Уровень " + sk.minLevel + "!", "danger"); return; }
+    var reqPowB = SL.core.state.getSkillMinPower ? SL.core.state.getSkillMinPower(sk) : 0;
+    if (SL.core.state.getPowerRating() < reqPowB) { SL.ui.toast("Нужна Мощь ≥ " + reqPowB.toLocaleString("ru-RU") + "!", "danger"); return; }
     return origBuySkill.call(this, id);
   };
 

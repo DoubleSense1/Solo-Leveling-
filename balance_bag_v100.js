@@ -991,48 +991,7 @@ SL.core.balance100 = {
     };
   }
 
-  // 7. ФИКС ЭКСПЛОЙТА №2: ДНЕВНОЙ ЛИМИТ 15 VIP-ИГР КАЗИНО + БАЛАНС КОЛЕСА ФОРТУНЫ (qol_casino_v099.js)
-  if (SL.core.casinoPlus) {
-    var cp = SL.core.casinoPlus;
-    function consumeVipPlayLimit(s) {
-      if (!s) return false;
-      if (!s.mgState) s.mgState = {};
-      if (s.mgState.vipDay !== s.day) { s.mgState.vipDay = s.day; s.mgState.vipPlaysToday = 0; }
-      if ((s.mgState.vipPlaysToday || 0) >= 15) {
-        SL.ui.toast("🎰 Дневной лимит VIP-зала исчерпан (15/15 игр сегодня) — приходи завтра!", "warn");
-        return false;
-      }
-      s.mgState.vipPlaysToday = (s.mgState.vipPlaysToday || 0) + 1;
-      return true;
-    }
-
-    ["startCrash", "startMines", "dealBaccarat"].forEach(function(fn) {
-      if (typeof cp[fn] === "function") {
-        var origFn = cp[fn];
-        cp[fn] = function() {
-          var s = SL.core.state.run;
-          if (!consumeVipPlayLimit(s)) return;
-          return origFn.apply(this, arguments);
-        };
-      }
-    });
-
-    // Балансируем Колесо Фортуны: золото строго от ставки, Лут-бокс только от ставки ≥ 500к ₩!
-    if (typeof cp.spinWheel === "function") {
-      var origSpin100 = cp.spinWheel;
-      cp.spinWheel = function() {
-        var s = SL.core.state.run;
-        if (!consumeVipPlayLimit(s)) return;
-        var b = this.wheel.bet || 100000;
-        var scaledGold = b >= 2000000 ? 180 : (b >= 500000 ? 90 : (b >= 100000 ? 35 : 12));
-        this.wheel.sectors[5].bonusGold = scaledGold;
-        this.wheel.sectors[5].lbl = "🪙 +" + scaledGold + "🪙";
-        this.wheel.sectors[0].bonusBox = (b >= 500000);
-        this.wheel.sectors[0].lbl = (b >= 500000) ? "👑 ×10+🎁" : "👑 ×10";
-        return origSpin100.apply(this, arguments);
-      };
-    }
-  }
+  // 7. Лимит 15 VIP-игр казино и старый оверрайд Колеса удалены в v1.5.0 (Казино без лимита!)
 
   // 8. Версия v1.0.0 на Титульном экране
   var origViewTitle100 = SL.ui.viewTitle;

@@ -522,8 +522,10 @@ SL.core.story = {
     if (s.storyState.completed.indexOf(ch.num) !== -1) return false;
     // Предыдущая глава должна быть пройдена
     if (ch.num > 1 && s.storyState.completed.indexOf(ch.num - 1) === -1) return false;
-    // Открывается по (Дню И Уровню) ЛИБО досрочно, если игрок обогнал уровень на +3!
-    return (s.day >= ch.minDay && s.level >= ch.minLevel) || (s.level >= ch.minLevel + 3);
+    var pMap = [0, 0, 160, 320, 520, 760, 1050, 1400, 1850, 2400, 3100, 3900, 4800];
+    var reqP = pMap[ch.num] || 0;
+    var myP = SL.core.state.getPowerRating();
+    return (s.day >= ch.minDay && myP >= reqP) || (reqP > 0 && myP >= Math.round(reqP * 1.45));
   },
 
   getDominantPath: function() {
@@ -570,7 +572,8 @@ SL.core.story = {
     var ch = SL.data.storyChapters.find(function(x) { return x.num === num; });
     if (!s || !ch) return;
     if (!this.isChapterUnlocked(ch)) {
-      SL.ui.toast("Глава " + num + " откроется с Дня " + ch.minDay + " (Ур." + ch.minLevel + ") или досрочно на Ур." + (ch.minLevel + 3) + "!", "warn");
+      var pMapT = [0, 0, 160, 320, 520, 760, 1050, 1400, 1850, 2400, 3100, 3900, 4800]; var reqPT = pMapT[ch.num] || 0;
+      SL.ui.toast("Глава " + num + " откроется с Дня " + ch.minDay + " (Мощь " + reqPT + ") или досрочно при Мощи " + Math.round(reqPT * 1.45) + "!", "warn");
       return;
     }
 
@@ -634,7 +637,7 @@ SL.core.story = {
       var done = s.storyState.completed.indexOf(ch.num) !== -1;
       var open = self.isChapterUnlocked(ch);
       return '<div class="card stack" style="' + (done ? "opacity:0.55;border-color:var(--success);" : (open ? "border-color:var(--gold);background:rgba(251,191,36,0.09);" : "opacity:0.75;")) + '">' +
-        '<div class="row-between"><b>' + (done ? "✔ " : (open ? "✦ " : "🔒 ")) + 'Глава ' + ch.num + ': ' + ch.title + '</b><span class="pill ' + (open ? "pill-gold" : "") + '">' + (done ? "Пройдена" : (open ? "ДОСТУПНА" : "Д" + ch.minDay + " / Ур." + ch.minLevel)) + '</span></div>' +
+        '<div class="row-between"><b>' + (done ? "✔ " : (open ? "✦ " : "🔒 ")) + 'Глава ' + ch.num + ': ' + ch.title + '</b><span class="pill ' + (open ? "pill-gold" : "") + '">' + (done ? "Пройдена" : (open ? "ДОСТУПНА" : "Д" + ch.minDay + " / Мощь " + ([0,0,160,320,520,760,1050,1400,1850,2400,3100,3900,4800][ch.num] || 0))) + '</span></div>' +
         '<div class="txt-dim" style="font-size:10.5px;">' + ch.act + ' — ' + ch.teaser + '</div>' +
         (open ? '<button class="btn btn-violet pulse-alert" style="padding:6px;font-size:11.5px;" onclick="SL.core.story.openChapter(' + ch.num + ')">📖 Начать Главу ' + ch.num + '</button>' : '') +
       '</div>';
@@ -644,7 +647,7 @@ SL.core.story = {
       '<div class="stack">' +
         '<div class="sys-title"><span class="txt-violet">[ 📖 ОСНОВНОЙ СЮЖЕТ: ВТОРОЙ ИГРОК (' + doneCnt + '/12) ]</span><button class="btn-ghost" style="border:none;cursor:pointer;" onclick="SL.ui.closeModal()">✕</button></div>' +
         '<div class="card row-between" style="font-size:11.5px;"><span>Твоя линия: <b class="txt-accent">' + this.getDominantPath() + '</b></span><span class="txt-dim">День ' + s.day + ' • Ур.' + s.level + '</span></div>' +
-        '<div class="txt-dim" style="font-size:10.5px;">Каждая глава открывается по дню и уровню (либо досрочно, если твой уровень на +3 выше требования).</div>' +
+        '<div class="txt-dim" style="font-size:10.5px;">Каждая глава открывается по дню и Мощи (либо досрочно, если твоя Мощь в 1.45× выше порога).</div>' +
         '<div class="stack">' + rows + '</div>' +
       '</div>'
     );
@@ -772,7 +775,7 @@ SL.core.story = {
       (nextCh
         ? '<div class="card" style="font-size:11.5px;"><b>Следующая: Глава ' + nextCh.num + ' — «' + nextCh.title + '»</b><div class="txt-dim" style="font-size:10.5px;margin-top:2px;">' + nextCh.teaser + '</div></div>' +
           '<div class="grid-2">' +
-            '<button class="btn ' + (nextOpen ? "btn-violet pulse-alert" : "btn-ghost") + '" style="padding:7px;font-size:11.5px;" ' + (nextOpen ? "" : "disabled") + ' onclick="SL.core.story.openChapter(' + nextCh.num + ')">' + (nextOpen ? "📖 Начать Главу " + nextCh.num : "🔒 Д" + nextCh.minDay + " / Ур." + nextCh.minLevel) + '</button>' +
+            '<button class="btn ' + (nextOpen ? "btn-violet pulse-alert" : "btn-ghost") + '" style="padding:7px;font-size:11.5px;" ' + (nextOpen ? "" : "disabled") + ' onclick="SL.core.story.openChapter(' + nextCh.num + ')">' + (nextOpen ? "📖 Начать Главу " + nextCh.num : "🔒 Д" + nextCh.minDay + " / Мощь " + ([0,0,160,320,520,760,1050,1400,1850,2400,3100,3900,4800][nextCh.num] || 0)) + '</button>' +
             '<button class="btn btn-primary" style="padding:7px;font-size:11.5px;" onclick="SL.core.story.openCampaignModal()">📜 Все 12 глав</button>' +
           '</div>'
         : '<div class="txt-gold" style="font-size:12px;">🏆 Все 12 глав кампании пройдены!</div><button class="btn btn-ghost" onclick="SL.core.story.openCampaignModal()">📜 Летопись глав</button>') +

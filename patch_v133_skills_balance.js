@@ -35,14 +35,17 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
     var d = { atkPct: 0, magicPct: 0, hpPct: 0, crit: 0, def: 0 };
     if (!s) return d;
     if (SL.core.balance130 && SL.core.balance130.getReforgeLevel) {
-      var rfW = SL.core.balance130.getReforgeLevel(s, s.weaponId);
-      var rfA = SL.core.balance130.getReforgeLevel(s, s.armorId);
-      var rfArt = SL.core.balance130.getReforgeLevel(s, s.ringId) +
+      var rfTot = SL.core.balance130.getReforgeLevel(s, s.weaponId) +
+                  SL.core.balance130.getReforgeLevel(s, s.armorId) +
+                  SL.core.balance130.getReforgeLevel(s, s.ringId) +
                   SL.core.balance130.getReforgeLevel(s, s.amuletId) +
                   SL.core.balance130.getReforgeLevel(s, s.runeId);
-      if (rfW > 0) { d.atkPct += rfW * 5; d.crit += Math.floor(rfW * 0.6); }
-      if (rfA > 0) { d.hpPct += rfA * 5; d.def += rfA * 18; }
-      if (rfArt > 0) { d.magicPct += rfArt * 3; d.atkPct += rfArt * 2; }
+      if (rfTot > 0) {
+        d.atkPct += rfTot * 5;
+        d.magicPct += rfTot * 5;
+        d.hpPct += rfTot * 5;
+        d.crit += Math.floor(rfTot * 0.8);
+      }
     }
     if (s.endgame130 && s.endgame130.ngPlusLevel > 0) {
       var ng = s.endgame130.ngPlusLevel;
@@ -438,17 +441,17 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
     var origMig133 = SL.core.state.migrateRun;
     SL.core.state.migrateRun = function(raw) {
       var s = origMig133.call(this, raw);
-      if (s) s.version = "1.3.7";
+      if (s) s.version = "1.4.0";
       return s;
     };
-    SL.core.state.VERSION = "1.3.7";
+    SL.core.state.VERSION = "1.4.0";
   }
   if (SL.ui && SL.ui.viewTitle) {
     var origTitle133 = SL.ui.viewTitle;
     SL.ui.viewTitle = function() {
       return origTitle133.call(this).replace(
         /v[01]\.\d+\.\d+[^<"]*/,
-        "v1.3.7 • 700 Навыков (7×100), Выживаемость Магов, Боёвка 3.0 Мультихиты и Фикс Выхода"
+        "v1.4.0 (Этап 1/5) • Пороги по Мощи, Фикс Джин-Ву, Мифики и Артефакты в Вещах, Перековка +15%"
       );
     };
   }

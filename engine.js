@@ -89,12 +89,16 @@ SL.core.state = {
     if (!SL.data.zones.find(function(z) { return z.id === s.zoneId; })) s.zoneId = SL.data.zones[0].id;
     if (!SL.data.housing.find(function(h) { return h.id === s.housingId; })) s.housingId = SL.data.housing[0].id;
     if (!SL.data.clothes.find(function(c) { return c.id === s.clothesId; })) s.clothesId = SL.data.clothes[0].id;
-    if (!this.getAllWeapons().find(function(w) { return w.id === s.weaponId; })) s.weaponId = SL.data.items.weapons[0].id;
-    if (!this.getAllArmors().find(function(a) { return a.id === s.armorId; })) s.armorId = SL.data.items.armors[0].id;
-    var arts = this.getAllArtifacts();
-    if (s.ringId && !arts.find(function(x) { return x.id === s.ringId; })) s.ringId = null;
-    if (s.amuletId && !arts.find(function(x) { return x.id === s.amuletId; })) s.amuletId = null;
-    if (s.runeId && !arts.find(function(x) { return x.id === s.runeId; })) s.runeId = null;
+    var allW = this.getAllWeapons(s);
+    var allA = this.getAllArmors(s);
+    var arts = this.getAllArtifacts(s);
+    var mythList = (s.endgame130 && Array.isArray(s.endgame130.mythicsCrafted)) ? s.endgame130.mythicsCrafted : [];
+    var hasMyth = function(id) { return !!id && mythList.some(function(x) { return x && x.id === id; }); };
+    if (!allW.find(function(w) { return w.id === s.weaponId; }) && !hasMyth(s.weaponId)) s.weaponId = SL.data.items.weapons[0].id;
+    if (!allA.find(function(a) { return a.id === s.armorId; }) && !hasMyth(s.armorId)) s.armorId = SL.data.items.armors[0].id;
+    if (s.ringId && !arts.find(function(x) { return x.id === s.ringId; }) && !hasMyth(s.ringId)) s.ringId = null;
+    if (s.amuletId && !arts.find(function(x) { return x.id === s.amuletId; }) && !hasMyth(s.amuletId)) s.amuletId = null;
+    if (s.runeId && !arts.find(function(x) { return x.id === s.runeId; }) && !hasMyth(s.runeId)) s.runeId = null;
     if (typeof s.bmPassDay !== "number") s.bmPassDay = 0;
 
     // Миграция старого массива skills -> ownedSkills + equippedSkills
@@ -435,6 +439,21 @@ SL.core.state = {
   getAllArtifacts: function() {
     var bm = (SL.data.blackMarket && SL.data.blackMarket.artifacts) ? SL.data.blackMarket.artifacts : [];
     return (SL.data.artifacts || []).concat(bm);
+  },
+
+  getSkillMinPower: function(sk) {
+    if (!sk) return 0;
+    if (sk.requiresJinWooDead || sk.isSoloMythic || sk.isLootboxMythic) return 0;
+    if (typeof sk.minPower === "number") return sk.minPower;
+    var byRank = { E: 0, D: 190, C: 440, B: 860, A: 1550, S: 2700, SS: 4800 };
+    return (byRank[sk.rank] !== undefined) ? byRank[sk.rank] : 0;
+  },
+
+  getMinPowerFromLegacyLevel: function(lv) {
+    if (!lv || lv <= 1) return 0;
+    var tbl = { 2: 110, 3: 160, 4: 220, 5: 280, 6: 350, 7: 420, 8: 500, 9: 590, 10: 680, 12: 860, 14: 1100, 16: 1350, 18: 1650, 20: 1950, 22: 2250 };
+    if (tbl[lv] !== undefined) return tbl[lv];
+    return Math.round(lv * 95);
   },
 
   // Работают ТОЛЬКО навыки в ячейках Профиля + надетые Артефакты и бонусы/проклятия снаряжения!
@@ -1129,7 +1148,7 @@ SL.core.world = {
   travelZone: function(zoneId) {
     var s = SL.core.state.run, z = SL.data.zones.find(function(x) { return x.id === zoneId; });
     if (!z) return;
-    if (s.level < z.minLevel) { SL.ui.toast("Зона закрыта! Нужен Уровень " + z.minLevel, "danger"); return; }
+    var zPow = SL.core.state.getMinPowerFromLegacyLevel(z.minLevel); if (SL.core.state.getPowerRating() < zPow) { SL.ui.toast("Зона закрыта! Нужна Мощь ≥ " + zPow.toLocaleString("ru-RU"), "danger"); return; }
     if (SL.core.state.getStyleScore() < z.minStyle) { SL.ui.toast("Нужен Стиль ≥ " + z.minStyle, "danger"); return; }
     s.zoneId = z.id;
     SL.core.state.addLog("neutral", "Переход в район: " + z.name + ".");
@@ -1143,7 +1162,7 @@ SL.core.world = {
     var j = list.find(function(x) { return x.id === jobId; });
     if (!j) return;
     var kEff = SL.core.state.getKarmaEffects();
-    if (s.level < j.minLevel) { SL.ui.toast("Закрыто до Уровня " + j.minLevel + "!", "danger"); return; }
+    var jPow = SL.core.state.getMinPowerFromLegacyLevel(j.minLevel); if (SL.core.state.getPowerRating() < jPow) { SL.ui.toast("Закрыто до Мощи " + jPow.toLocaleString("ru-RU") + "!", "danger"); return; }
     if (!isDark && SL.core.state.getStyleScore() < (j.minStyle || 0)) { SL.ui.toast("Нужен Стиль ≥ " + j.minStyle + "!", "danger"); return; }
     if (!isDark && j.minLevel >= 7 && kEff.legalHighBlocked) { SL.ui.toast("Элитные заказчики не нанимают отъявленных злодеев (Карма ≤ -30)!", "danger"); return; }
     if (isDark && s.karma > j.maxKarma) { SL.ui.toast("Нужна Карма ≤ " + j.maxKarma + "!", "danger"); return; }
@@ -1371,8 +1390,8 @@ SL.core.world = {
     var req = this.getNextRankInfo();
     if (!req) { SL.ui.toast("Ты уже достиг вершины рангов!", "gold"); return; }
     var p = SL.core.state.getPowerRating();
-    if (s.level < req.level || p < req.power || s.reputation < req.rep || s.won < req.fee) {
-      SL.ui.toast("Для " + req.rank + "-ранга нужно: Ур." + req.level + ", Сила " + req.power + ", Реп. " + req.rep + ", Пошлина " + req.fee.toLocaleString("ru-RU") + " ₩!", "danger");
+    if (p < req.power || s.reputation < req.rep || s.won < req.fee) {
+      SL.ui.toast("Для " + req.rank + "-ранга нужно: Мощь " + req.power.toLocaleString("ru-RU") + ", Реп. " + req.rep + ", Пошлина " + req.fee.toLocaleString("ru-RU") + " ₩!", "danger");
       return;
     }
     s.won -= req.fee;
@@ -1388,7 +1407,7 @@ SL.core.world = {
     var kEff = SL.core.state.getKarmaEffects();
     var reqRep = Math.ceil(150 * kEff.repReqMult);
     if (!gName) { SL.ui.toast("Введи название гильдии!", "danger"); return; }
-    if (s.level < 10) { SL.ui.toast("Нужен 10 уровень!", "danger"); return; }
+    if (SL.core.state.getPowerRating() < 650) { SL.ui.toast("Нужна Мощь ≥ 650!", "danger"); return; }
     if (s.reputation < reqRep) { SL.ui.toast("Не хватает Репутации! Нужно ≥ " + reqRep, "danger"); return; }
     if (s.won < 2500000) { SL.ui.toast("Нужно 2 500 000 ₩!", "danger"); return; }
     s.won -= 2500000;
@@ -2136,7 +2155,7 @@ SL.ui = {
         '<div class="sys-title"><span>[ КАРМА И РЕПУТАЦИЯ ]</span><span class="' + align.css + '">' + align.title + ' (' + s.karma + ')</span></div>' +
         '<div class="card stack" style="font-size:11.5px;">' +
           '<div class="row-between"><span>Репутация Ассоциации:</span><b class="txt-accent">' + s.reputation + '</b></div>' +
-          (nextReq ? '<div class="row-between"><span>Для переоценки на ' + nextReq.rank + '-ранг:</span><b>Ур.' + nextReq.level + ' • Сила ' + nextReq.power + ' • Реп.' + nextReq.rep + '</b></div>' : '') +
+          (nextReq ? '<div class="row-between"><span>Для переоценки на ' + nextReq.rank + '-ранг:</span><b>Мощь ' + nextReq.power.toLocaleString("ru-RU") + ' • Реп.' + nextReq.rep + '</b></div>' : '') +
           '<div class="sys-divider"></div>' +
           '<div class="txt-success"><b>Плюсы кармы:</b> ' + kEff.pros + '</div>' +
           '<div class="txt-danger"><b>Цена пути:</b> ' + kEff.cons + '</div>' +
@@ -2320,10 +2339,11 @@ SL.ui = {
     if (s.debt > 0) warnings += '<div class="card card-danger row-between" style="font-size:12px;"><span>🔒 <b>Долг:</b> ' + s.debt.toLocaleString("ru-RU") + ' ₩ (арендодатель закрыл дом!)</span><button class="btn btn-gold" style="width:auto;padding:5px 9px;font-size:11px;" onclick="SL.core.world.payDebt()">Погасить</button></div>';
 
     var zonesHtml = SL.data.zones.map(function(zn) {
-      var cur = zn.id === s.zoneId, locked = s.level < zn.minLevel || SL.core.state.getStyleScore() < zn.minStyle;
+      var zPow = SL.core.state.getMinPowerFromLegacyLevel(zn.minLevel);
+      var cur = zn.id === s.zoneId, locked = SL.core.state.getPowerRating() < zPow || SL.core.state.getStyleScore() < zn.minStyle;
       return '<div class="card ' + (locked ? "card-locked" : "") + '" style="' + (cur ? "border-color:var(--accent);" : "") + '">' +
         '<div class="row-between"><b>' + (locked ? "🔒 " : "📍 ") + zn.name + '</b>' +
-        (cur ? '<span class="pill">ВЫ ЗДЕСЬ</span>' : '<span class="pill ' + (locked ? "pill-danger" : "") + '">Ур.' + zn.minLevel + (zn.minStyle ? ' • Стиль ' + zn.minStyle : '') + '</span>') + '</div>' +
+        (cur ? '<span class="pill">ВЫ ЗДЕСЬ</span>' : '<span class="pill ' + (locked ? "pill-danger" : "") + '">' + (zPow > 0 ? ('Мощь ' + zPow) : 'Свободно') + (zn.minStyle ? ' • Стиль ' + zn.minStyle : '') + '</span>') + '</div>' +
         '<div class="txt-dim" style="font-size:11px;margin:3px 0 6px 0;">' + zn.desc + '</div>' +
         (!cur ? '<button class="btn ' + (locked ? "btn-ghost" : "") + '" style="padding:6px;font-size:11.5px;" ' + (locked ? "disabled" : "") + ' onclick="SL.core.world.travelZone(\'' + zn.id + '\')">' + (locked ? "ЗАКРЫТАЯ ЗОНА" : "Перейти") + '</button>' : '') + '</div>';
     }).join("");
@@ -2344,7 +2364,7 @@ SL.ui = {
           '<button class="btn btn-violet" onclick="SL.core.world.doRetestRank()">🏛 Переоценка' + (nextReq ? ' → ' + nextReq.rank : '') + '</button>' +
         '</div>' +
         (s.zoneId === "zone_alley" ? '<button class="btn btn-danger" onclick="SL.ui.shopTab=\'black\';SL.ui.goTab(\'shop\')">☠ Войти на Чёрный Рынок Хондэ</button>' : '') +
-        (nextReq ? '<div class="txt-dim" style="font-size:10.5px;text-align:center;">Для ' + nextReq.rank + '-ранга: Ур.' + nextReq.level + ' • Сила ' + nextReq.power + ' (твоя ' + SL.core.state.getPowerRating() + ') • Реп.' + nextReq.rep + ' (твоя ' + s.reputation + ') • ' + (nextReq.fee / 1000) + 'к ₩</div>' : '') +
+        (nextReq ? '<div class="txt-dim" style="font-size:10.5px;text-align:center;">Для ' + nextReq.rank + '-ранга: Мощь ' + nextReq.power.toLocaleString("ru-RU") + ' (твоя ' + SL.core.state.getPowerRating().toLocaleString("ru-RU") + ') • Реп.' + nextReq.rep + ' (твоя ' + s.reputation + ') • ' + (nextReq.fee / 1000) + 'к ₩</div>' : '') +
       '</div>' +
       '<div class="sys-panel pad stack"><div class="sys-title"><span>[ РАЙОНЫ СЕУЛА ]</span></div>' + zonesHtml + '</div>' +
       '<div class="sys-panel pad stack"><div class="sys-title"><span>[ ЖУРНАЛ ]</span></div><div class="log-box">' + logs + '</div></div>';
@@ -2354,18 +2374,20 @@ SL.ui = {
     var s = SL.core.state.run, style = SL.core.state.getStyleScore(), payM = SL.core.state.getClothes().payMult, kEff = SL.core.state.getKarmaEffects();
     var legalHtml = SL.data.jobs.map(function(j) {
       var karmaLock = (j.minLevel >= 7 && kEff.legalHighBlocked);
-      var locked = s.level < j.minLevel || style < (j.minStyle || 0) || karmaLock;
+      var jPow = SL.core.state.getMinPowerFromLegacyLevel(j.minLevel);
+      var locked = SL.core.state.getPowerRating() < jPow || style < (j.minStyle || 0) || karmaLock;
       return '<div class="card stack ' + (locked ? "card-locked" : "") + '">' +
-        '<div class="row-between"><b>' + (locked ? "🔒 " : "") + j.name + '</b><span class="pill">Ур.' + j.minLevel + (j.minStyle ? ' • Стиль ' + j.minStyle : '') + '</span></div>' +
+        '<div class="row-between"><b>' + (locked ? "🔒 " : "") + j.name + '</b><span class="pill">' + (jPow > 0 ? ('Мощь ' + jPow) : 'Старт') + (j.minStyle ? ' • Стиль ' + j.minStyle : '') + '</span></div>' +
         '<div class="txt-dim" style="font-size:11.5px;">' + j.desc + '</div>' +
         '<div class="row-between" style="font-size:11px;"><span class="txt-success">₩ ' + Math.floor(j.payMin * payM).toLocaleString("ru-RU") + '–' + Math.floor(j.payMax * payM).toLocaleString("ru-RU") + ' • +' + j.rep + ' Реп.</span><span class="txt-dim">Уст.+' + j.fat + '% • Голод -' + j.hunger + '%</span></div>' +
         '<button class="btn ' + (locked ? "btn-ghost" : "btn-primary") + '" style="padding:7px;" ' + (locked ? "disabled" : "") + ' onclick="SL.core.world.doJob(\'' + j.id + '\',false)">' + (karmaLock ? "ЗАКРЫТО (Слишком злая Карма!)" : (locked ? "ЗАКРЫТО" : "Выполнить смену")) + '</button></div>';
     }).join("");
     var darkHtml = SL.data.darkJobs.map(function(j) {
-      var locked = s.level < j.minLevel || s.karma > j.maxKarma;
+      var jPow = SL.core.state.getMinPowerFromLegacyLevel(j.minLevel);
+      var locked = SL.core.state.getPowerRating() < jPow || s.karma > j.maxKarma;
       var dM = payM * kEff.darkPayMult;
       return '<div class="card card-danger stack ' + (locked ? "card-locked" : "") + '">' +
-        '<div class="row-between"><b>' + (locked ? "🔒 " : "☠ ") + j.name + '</b><span class="pill pill-danger">Ур.' + j.minLevel + (j.maxKarma < 100 ? ' • Карма ≤' + j.maxKarma : '') + '</span></div>' +
+        '<div class="row-between"><b>' + (locked ? "🔒 " : "☠ ") + j.name + '</b><span class="pill pill-danger">' + (jPow > 0 ? ('Мощь ' + jPow) : 'Старт') + (j.maxKarma < 100 ? ' • Карма ≤' + j.maxKarma : '') + '</span></div>' +
         '<div class="txt-dim" style="font-size:11.5px;">' + j.desc + '</div>' +
         '<div class="row-between" style="font-size:11px;"><span class="txt-gold">₩ ' + Math.floor(j.payMin * dM).toLocaleString("ru-RU") + '–' + Math.floor(j.payMax * dM).toLocaleString("ru-RU") + (j.goldBonus ? ' + 🪙' + j.goldBonus : '') + '</span><span class="txt-danger">Риск ' + Math.round(j.risk * 100) + '% • Карма ' + j.karma + '</span></div>' +
         '<button class="btn ' + (locked ? "btn-ghost" : "btn-danger") + '" style="padding:7px;" ' + (locked ? "disabled" : "") + ' onclick="SL.core.world.doJob(\'' + j.id + '\',true)">' + (locked ? "ЗАКРЫТО" : "Взяться за дело") + '</button></div>';
@@ -2431,19 +2453,19 @@ SL.ui = {
       var owned = s.ownedSkills.indexOf(sk.id) !== -1;
       var equipped = s.equippedSkills.indexOf(sk.id) !== -1;
       var lockedJW = sk.requiresJinWooDead && !s.jinwooDead;
-      var lvlOk = s.level >= sk.minLevel, karmaOk = s.karma >= sk.minKarma && s.karma <= sk.maxKarma;
+      var reqPow = SL.core.state.getSkillMinPower(sk); var lvlOk = SL.core.state.getPowerRating() >= reqPow, karmaOk = s.karma >= sk.minKarma && s.karma <= sk.maxKarma;
       var btn = "";
       if (owned) {
         btn = '<div class="row-between"><span class="pill">' + (equipped ? "⚡ В ЯЧЕЙКЕ" : "✔ КУПЛЕНО (в запасе)") + '</span>' +
           '<button class="btn btn-primary" style="width:auto;padding:5px 9px;font-size:11px;" onclick="SL.ui.goScreen(\'profile\')">Настроить в Профиле</button></div>';
       } else if (lockedJW) btn = '<button class="btn btn-violet" disabled>🔒 ТОЛЬКО ПОСЛЕ УБИЙСТВА СОН ДЖИН-ВУ</button>';
-      else if (!lvlOk) btn = '<button class="btn btn-ghost" disabled>🔒 Нужен Уровень ' + sk.minLevel + '</button>';
+      else if (!lvlOk) btn = '<button class="btn btn-ghost" disabled>🔒 Нужна Мощь ' + reqPow.toLocaleString("ru-RU") + '</button>';
       else if (!karmaOk) btn = '<button class="btn btn-ghost" disabled>🔒 Неподходящая Карма</button>';
       else btn = '<button class="btn btn-gold" ' + (s.gold >= sk.costGold ? "" : "disabled") + ' onclick="SL.ui.buySkill(\'' + sk.id + '\')">КУПИТЬ ЗА 🪙 ' + sk.costGold.toLocaleString("ru-RU") + '</button>';
       return '<div class="card ' + (sk.requiresJinWooDead ? "card-violet" : "") + ' stack">' +
         '<div class="row-between"><div><span class="rank-badge rank-' + sk.rank + '">' + sk.rank + '</span> <b>' + sk.name + '</b></div>' +
         '<span class="pill ' + (sk.type === "passive" ? "pill-gold" : "pill-violet") + '">' + (sk.type === "passive" ? "Пассив" : sk.mpCost + " MP" + (sk.cd ? " • КД " + sk.cd : "")) + '</span></div>' +
-        '<div class="txt-dim" style="font-size:10.5px;">' + sk.school + ' • Мин. Ур.' + sk.minLevel + '</div>' +
+        '<div class="txt-dim" style="font-size:10.5px;">' + sk.school + (reqPow > 0 ? (' • Мощь ' + reqPow.toLocaleString("ru-RU") + '+') : '') + '</div>' +
         '<div style="font-size:12px;color:#cbd5e1;">' + sk.desc + '</div>' + btn + '</div>';
     }).join("");
     if (shown.length < filtered.length) html += '<button class="btn btn-primary" onclick="SL.ui.moreSkills()">Показать ещё (' + (filtered.length - shown.length) + ')</button>';
@@ -2732,9 +2754,9 @@ SL.ui = {
     } else if (wt === "kr_guilds") {
       var reqGuildRep = Math.ceil(150 * kEff.repReqMult);
       var guildBox = !s.guild
-        ? '<div class="sys-panel pad stack"><div class="sys-title"><span>[ ОСНОВАТЬ ГИЛЬДИЮ ]</span><span class="pill">Ур.10 • Реп.' + reqGuildRep + ' • 2.5М ₩</span></div>' +
+        ? '<div class="sys-panel pad stack"><div class="sys-title"><span>[ ОСНОВАТЬ ГИЛЬДИЮ ]</span><span class="pill">Мощь 650 • Реп.' + reqGuildRep + ' • 2.5М ₩</span></div>' +
           '<input id="new-guild-name" class="sys-input" placeholder="Название гильдии..." />' +
-          '<button class="btn btn-gold" ' + (s.level >= 10 && s.reputation >= reqGuildRep && s.won >= 2500000 ? "" : "disabled") + ' onclick="SL.core.world.foundGuild(document.getElementById(\'new-guild-name\').value)">🏛 Основать гильдию (2 500 000 ₩)</button></div>'
+          '<button class="btn btn-gold" ' + (myP >= 650 && s.reputation >= reqGuildRep && s.won >= 2500000 ? "" : "disabled") + ' onclick="SL.core.world.foundGuild(document.getElementById(\'new-guild-name\').value)">🏛 Основать гильдию (2 500 000 ₩)</button></div>'
         : '<div class="sys-panel pad stack" style="border-color:var(--gold);"><div class="sys-title"><span>[ ГИЛЬДИЯ: ' + s.guild.name + ' ]</span><span class="txt-gold">Ур.' + s.guild.level + '</span></div>' +
           '<div class="row-between" style="font-size:12px;"><span>Рейдеров: <b>' + s.guild.members + '</b></span><span>Престиж: <b class="txt-accent">' + s.guild.prestige + '</b></span></div>' +
           '<button class="btn btn-gold" ' + (s.won < s.guild.level * 1800000 ? "disabled" : "") + ' onclick="SL.core.world.upgradeGuild()">⬆ Улучшить (' + (s.guild.level * 1800000).toLocaleString("ru-RU") + ' ₩)</button></div>';

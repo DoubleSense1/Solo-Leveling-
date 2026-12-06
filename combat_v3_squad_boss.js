@@ -82,25 +82,10 @@ SL.core.combatSquadBoss = {
         }
       }
 
-      // 2. Свита Босса (у Боссов D+ и Предбоссов C+ во Вратах!)
-      var minions = [];
-      var rIdx = SL.core.state.getRankIndex(e.rank || "E");
-      if (c.mode === "gate" && ((c.isBoss && rIdx >= 1) || (e.isMiniboss && rIdx >= 2))) {
-        var mHp = Math.max(45, Math.round(e.maxHp * 0.24));
-        minions.push({
-          id: "min_shaman", ico: "🧙", name: "Шаман Свиты", role: "healer",
-          hp: mHp, maxHp: mHp, atk: Math.max(8, Math.round(e.atk * 0.40)), alive: true,
-          desc: "Лечит Босса каждый ход (+7% maxHP)"
-        });
-        if (c.isBoss && rIdx >= 3) {
-          var sHp = Math.max(60, Math.round(e.maxHp * 0.28));
-          minions.push({
-            id: "min_guard", ico: "🛡", name: "Щитовик Свиты", role: "tank",
-            hp: sHp, maxHp: sHp, atk: Math.max(10, Math.round(e.atk * 0.45)), alive: true,
-            desc: "Снижает урон по Боссу на -25%"
-          });
-        }
-      }
+      // 2. Логическая Свита Босса 2.0 (v1.5.3 — только у боссов, которым свита подходит по лору!)
+      var minions = (SL.core.retinue153 && SL.core.retinue153.buildMinionsForBoss)
+        ? SL.core.retinue153.buildMinionsForBoss(s, c, e)
+        : [];
 
       // 3. Бонус изучения из Бестиария (по creatureId или baseName)
       var studyKey = e.creatureId || e.baseName || e.name;
@@ -529,26 +514,7 @@ SL.core.combatSquadBoss = {
     if (!s || !c || !e) return origActSB.call(this, action, skillId);
     var sb = SL.core.combatSquadBoss.ensureCombatMeta(s, c);
 
-    // Если игрок тапнул по миньону Свиты и бьёт attack/heavy — урон идёт прямо в миньона!
-    var minTgt = SL.core.combatSquadBoss.getActiveMinionTarget(c);
-    if (minTgt && (action === "attack" || action === "heavy")) {
-      c.guarding = false; c.shieldPct = 0;
-      var multM = action === "heavy" ? 1.5 : 1.0;
-      var rMin = this.calcDamage({ dmgMult: multM, stat: "str", bonusCrit: action === "heavy" ? 10 : 0 });
-      minTgt.hp = Math.max(0, minTgt.hp - rMin.dmg);
-      sb.stats.playerDmg += rMin.dmg;
-      if (minTgt.hp <= 0) {
-        minTgt.alive = false;
-        sb.targetId = "boss";
-        SL.core.combatSquadBoss.shiftMorale(c, 12);
-        this.addCLog("sys", "⚔️ " + minTgt.ico + " " + minTgt.name + " УНИЧТОЖЕН (-" + rMin.dmg + " HP)! Цель переключена на Босса (+12% Морали)!");
-      } else {
-        this.addCLog("good", "⚔️ Удар по " + minTgt.name + ": -" + rMin.dmg + " HP (осталось " + minTgt.hp + "/" + minTgt.maxHp + ").");
-      }
-      if (c.mode === "gate" && this.alliesTurn) this.alliesTurn();
-      this.enemyTurn(false);
-      return;
-    }
+    // Перенаправление всех ударов и НАВЫКОВ на выбранного врага Свиты выполняется в retinue_combat_v153_stage4.js!
 
     var eHpPre = Math.max(0, e.hp);
     var sHpPre = s.hp;
@@ -774,19 +740,10 @@ SL.core.combatSquadBoss = {
       }
     });
 
-    // Действия Свиты Босса (Шаман лечит Босса, Щитовик бьёт)
-    sb.minions.forEach(function(mn) {
-      if (!mn.alive) return;
-      if (mn.role === "healer" && e.hp < e.maxHp) {
-        var bHeal = Math.max(12, Math.floor(e.maxHp * 0.07));
-        e.hp = Math.min(e.maxHp, e.hp + bHeal);
-        SL.core.combat.addCLog("bad", "🧙 " + mn.name + " вылечил Босса на +" + bHeal + " HP! (Тапни по нему, чтобы убрать первым!)");
-      } else if (mn.role === "tank" && s.hp > 1) {
-        var mHit = Math.max(4, Math.floor(mn.atk * 0.45));
-        s.hp = Math.max(1, s.hp - mHit);
-        SL.core.combat.addCLog("warn", "🛡 " + mn.name + " задел тебя щитом (-" + mHit + " HP).");
-      }
-    });
+    // Действия Свиты Босса 2.0 (Шаман-Баффер, Лекарь, Страж-Щитовик, Стрелок/Налётчик)
+    if (SL.core.retinue153 && SL.core.retinue153.runMinionsTurn) {
+      SL.core.retinue153.runMinionsTurn(s, c, sb, e);
+    }
 
     // Многофазные механики Босса (60% и 30% HP)
     if (c.isBoss && c.mode === "gate") {

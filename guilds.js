@@ -575,9 +575,9 @@ SL.core.guilds = {
       if (wt === "kr_guilds") {
         var reqGuildRep = Math.ceil(150 * kEff.repReqMult);
         var guildBox = !s.guild
-          ? '<div class="sys-panel pad stack"><div class="sys-title"><span>[ ОСНОВАТЬ ГИЛЬДИЮ ]</span><span class="pill">Ур.10 • Реп.' + reqGuildRep + ' • 2.5М ₩</span></div>' +
+          ? '<div class="sys-panel pad stack"><div class="sys-title"><span>[ ОСНОВАТЬ ГИЛЬДИЮ ]</span><span class="pill">Мощь 650 • Реп.' + reqGuildRep + ' • 2.5М ₩</span></div>' +
             '<input id="new-guild-name" class="sys-input" placeholder="Название гильдии..." />' +
-            '<button class="btn btn-gold" ' + (s.level >= 10 && s.reputation >= reqGuildRep && s.won >= 2500000 ? "" : "disabled") + ' onclick="SL.core.world.foundGuild(document.getElementById(\'new-guild-name\').value)">🏛 Основать гильдию (2 500 000 ₩)</button></div>'
+            '<button class="btn btn-gold" ' + (SL.core.state.getPowerRating() >= 650 && s.reputation >= reqGuildRep && s.won >= 2500000 ? "" : "disabled") + ' onclick="SL.core.world.foundGuild(document.getElementById(\'new-guild-name\').value)">🏛 Основать гильдию (2 500 000 ₩)</button></div>'
           : '<div class="sys-panel pad stack" style="border-color:var(--gold);cursor:pointer;" onclick="SL.core.guilds.openPlayerGuildDossier()">' +
             '<div class="sys-title"><span>[ ГИЛЬДИЯ: ' + s.guild.name + ' ]</span><span class="txt-gold">Ур.' + s.guild.level + ' • Досье ▸</span></div>' +
             '<div class="row-between" style="font-size:12px;"><span>Рейдеров: <b>' + s.guild.members + '</b></span><span>Престиж: <b class="txt-accent">' + s.guild.prestige + '</b></span></div></div>';

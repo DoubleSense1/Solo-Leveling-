@@ -256,12 +256,12 @@ SL.core.quests = {
         reward: { won: Math.round(scaleWon * 1.15), gold: Math.round(scaleGold * 1.2), rep: 10 + rIdx * 4, guildRel: 10 }
       },
       {
-        id: "gc_poise_" + s.day,
+        id: "gc_boss_" + s.day,
         guildId: g3.id, guildName: g3.name,
-        title: "Тактический пробой (×3)",
-        desc: "Сбей шкалу Стойки врага 3 раза в боях для анализа «" + g3.name + "».",
-        metric: "poiseBreaks", target: 3, goTab: "gates",
-        reward: { won: Math.round(scaleWon * 0.9), gold: Math.round(scaleGold * 1.1), rep: 9 + rIdx * 3, guildRel: 9 }
+        title: "Охота на Босса (×1)",
+        desc: "Победи 1 Босса Врат или Данжа по заказу «" + g3.name + "».",
+        metric: "bossesKilled", target: 1, goTab: "gates",
+        reward: { won: Math.round(scaleWon * 1.05), gold: Math.round(scaleGold * 1.15), rep: 10 + rIdx * 3, guildRel: 9 }
       }
     ];
 
@@ -286,7 +286,8 @@ SL.core.quests = {
     var st = s.questStats || {};
     if (metric === "monstersKilled") return s.monstersKilled || 0;
     if (metric === "gatesCleared") return s.gatesCleared || 0;
-    if (metric === "poiseBreaks") return st.poiseBreaks || 0;
+    if (metric === "bossesKilled") return s.bossesKilled || 0;
+    if (metric === "poiseBreaks") return s.bossesKilled || 0;
     if (metric === "talksCount") return st.talksCount || 0;
     if (metric === "trainsDone") return st.trainsDone || 0;
     if (metric === "jobsDone") return st.jobsDone || 0;
@@ -363,11 +364,11 @@ SL.core.quests = {
         reward: { gold: Math.round(goldBase * 1.25), statPoint: 1, rep: 8 }
       },
       {
-        id: "uq_break_" + s.day,
-        title: "Срочно: Сокрушение стойки",
-        desc: "Соверши 2 Пробития Стойки врагов в бою за 3 дня.",
-        metric: "poiseBreaks", target: 2, daysLeft: 3, goTab: "gates",
-        reward: { gold: Math.round(goldBase * 1.15), statPoint: 1, rep: 7 }
+        id: "uq_boss_" + s.day,
+        title: "Срочно: Охота на Босса",
+        desc: "Победи 1 Босса во Вратах за 3 дня.",
+        metric: "bossesKilled", target: 1, daysLeft: 3, goTab: "gates",
+        reward: { gold: Math.round(goldBase * 1.2), statPoint: 1, rep: 8 }
       },
       {
         id: "uq_talk_" + s.day,

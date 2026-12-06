@@ -385,18 +385,18 @@ SL.core.casinoPlus = {
   wheel: {
     bet: 100000, spinning: false, angle: 0, lastMsg: "",
     sectors: [
-      { lbl: "👑 ×10+🎁", mult: 10, bonusBox: true },
-      { lbl: "💀 ×0",     mult: 0 },
-      { lbl: "💙 ×1.5",   mult: 1.5 },
-      { lbl: "💚 ×2",     mult: 2 },
-      { lbl: "⚡ ×0.5",   mult: 0.5 },
-      { lbl: "🪙 +120🪙", mult: 0, bonusGold: 120 },
-      { lbl: "💀 ×0",     mult: 0 },
-      { lbl: "💙 ×1.5",   mult: 1.5 },
-      { lbl: "💚 ×2",     mult: 2 },
-      { lbl: "💎 ×5",     mult: 5 },
-      { lbl: "⚡ ×0.5",   mult: 0.5 },
-      { lbl: "🔥 ×3",     mult: 3 }
+      { lbl: "👑 ×5.5",  mult: 5.5,  isJackpot: true, color: "#7c3aed" },
+      { lbl: "💀 ×0",    mult: 0,    color: "#1e293b" },
+      { lbl: "📉 ×0.25", mult: 0.25, color: "#334155" },
+      { lbl: "💀 ×0",    mult: 0,    color: "#0f172a" },
+      { lbl: "💙 ×1.5",  mult: 1.5,  color: "#0284c7" },
+      { lbl: "💀 ×0",    mult: 0,    color: "#1e293b" },
+      { lbl: "⚡ ×0.5",  mult: 0.5,  color: "#475569" },
+      { lbl: "💀 ×0",    mult: 0,    color: "#0f172a" },
+      { lbl: "💚 ×2.5",  mult: 2.5,  color: "#059669" },
+      { lbl: "📉 ×0.25", mult: 0.25, color: "#334155" },
+      { lbl: "💀 ×0",    mult: 0,    color: "#1e293b" },
+      { lbl: "⚡ ×0.5",  mult: 0.5,  color: "#475569" }
     ]
   },
 
@@ -713,11 +713,7 @@ SL.core.casinoPlus = {
   // ==========================================
   // ИГРА 3: 🎴 БАККАРА VIP (АНИМИРОВАННАЯ РАЗДАЧА КАРТ)
   // ==========================================
-  openBaccarat: function() {
-    if (SL.core.stability97 && SL.core.stability97.guardPrisonBlock("Казино")) return;
-    this.stopAllTimers();
-    this.renderBaccModal();
-  },
+  openBaccarat: function() { this.backToClub(); },
 
   setBaccPick: function(p) {
     if (this.bacc.dealing) return;
@@ -937,10 +933,12 @@ SL.core.casinoPlus = {
         s.systemLootboxes = (s.systemLootboxes || 0) + 1;
       }
 
-      if (sec.bonusBox) {
-        st.lastMsg = "👑 ДЖЕКПОТ ×10 (+₩" + payout.toLocaleString("ru-RU") + ") + 1 🎁 Лут-бокс Системы!";
+      if (sec.isJackpot) {
+        var extraG = (Math.random() < 0.25) ? 40 : 0;
+        if (extraG) s.gold += extraG;
+        st.lastMsg = "👑 РЕДКИЙ ДЖЕКПОТ ×5.5 (+₩" + payout.toLocaleString("ru-RU") + ")" + (extraG ? " + " + extraG + " 🪙!" : "!");
         if (SL.core.audio) SL.core.audio.playSfx("jackpot");
-        SL.ui.toast("👑 МЕГА-ДЖЕКПОТ НА КОЛЕСЕ!", "gold");
+        SL.ui.toast("👑 ДЖЕКПОТ ×5.5 НА КОЛЕСЕ!", "gold");
       } else if (sec.bonusGold) {
         st.lastMsg = "🪙 ВЫПАЛО ЗОЛОТО СИСТЕМЫ: +" + sec.bonusGold + " 🪙!";
         if (SL.core.audio) SL.core.audio.playSfx("jackpot");
@@ -970,14 +968,17 @@ SL.core.casinoPlus = {
     }).join("");
 
     var startRot = st.spinning ? (st.angle - 360 * 6) : st.angle;
+    var gradStops = st.sectors.map(function(sec, idx) {
+      return (sec.color || "#1e293b") + " " + (idx * 30) + "deg " + ((idx + 1) * 30) + "deg";
+    }).join(", ");
 
     SL.ui.openModal(
       '<div class="stack">' +
         '<div class="sys-title"><span class="txt-gold">[ 🎡 КАЗИНО: КОЛЕСО ФОРТУНЫ ]</span><button class="btn-ghost" style="border:none;cursor:pointer;" onclick="SL.core.casinoPlus.backToClub()">← Клуб</button></div>' +
-        '<div class="row-between" style="font-size:12px;"><span>Баланс: <b class="txt-gold">₩' + s.won.toLocaleString("ru-RU") + '</b></span><span class="txt-dim">Джекпот: ×10 + 🎁</span></div>' +
+        '<div class="row-between" style="font-size:12px;"><span>Баланс: <b class="txt-gold">₩' + s.won.toLocaleString("ru-RU") + '</b></span><span class="txt-dim">3 приза / 9 рисков • Макс ×5.5</span></div>' +
         '<div class="wheel-stage">' +
           '<div class="wheel-pointer"></div>' +
-          '<div id="fortune-wheel-disc" class="wheel-disc" style="transform:rotate(' + startRot + 'deg);">' + labelsHtml + '</div>' +
+          '<div id="fortune-wheel-disc" class="wheel-disc" style="background:conic-gradient(' + gradStops + ');transform:rotate(' + startRot + 'deg);">' + labelsHtml + '</div>' +
           '<div class="wheel-hub-cap">👑</div>' +
         '</div>' +
         (st.lastMsg ? '<div class="card" style="text-align:center;font-weight:900;font-size:12.5px;">' + st.lastMsg + '</div>' : '') +
@@ -997,11 +998,9 @@ SL.core.casinoPlus = {
         '<button class="cas-vip-tile ct-mines" onclick="SL.core.casinoPlus.openMines()">' +
           '<span style="font-size:20px;">💣</span><b>Мины 5×5</b><span style="font-size:10.5px;color:#a7f3d0;">3D-плитки • 3/5/8 мин</span>' +
         '</button>' +
-        '<button class="cas-vip-tile ct-bacc" onclick="SL.core.casinoPlus.openBaccarat()">' +
-          '<span style="font-size:20px;">🎴</span><b>Баккара VIP</b><span style="font-size:10.5px;color:#fecdd3;">Игрок / Банкир / ×11</span>' +
-        '</button>' +
+
         '<button class="cas-vip-tile ct-wheel" onclick="SL.core.casinoPlus.openWheel()">' +
-          '<span style="font-size:20px;">🎡</span><b>Колесо Фортуны</b><span style="font-size:10.5px;color:#fde68a;">12 секторов • ×10 + 🎁</span>' +
+          '<span style="font-size:20px;">🎡</span><b>Колесо Фортуны</b><span style="font-size:10.5px;color:#fde68a;">Хардкор 12 сект. • ×5.5</span>' +
         '</button>' +
       '</div>';
   }

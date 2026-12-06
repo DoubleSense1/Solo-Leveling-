@@ -259,7 +259,7 @@ SL.core.monarchs = {
       return '<div class="' + cardCls + '">' +
         '<div class="row-between">' +
           '<div><span class="rank-badge rank-' + m.rank + '">' + m.rank + '</span> <b style="font-size:15px;">' + m.ico + ' ' + m.name + '</b></div>' +
-          '<span class="pill ' + (defeated ? "pill-gold" : (m.isFinalMonarch ? "pill-danger" : "pill-violet")) + '">' + (defeated ? "✔ ПОВЕРЖЕН" : ("#" + m.order + "/9 • Ур." + m.recLevel + "+")) + '</span>' +
+          '<span class="pill ' + (defeated ? "pill-gold" : (m.isFinalMonarch ? "pill-danger" : "pill-violet")) + '">' + (defeated ? "✔ ПОВЕРЖЕН" : ("#" + m.order + "/9 • Мощь " + (m.recPower || (m.recLevel * 120)).toLocaleString("ru-RU") + "+")) + '</span>' +
         '</div>' +
         '<div style="font-size:12.5px;font-weight:800;color:#e2e8f0;">' + m.title + '</div>' +
         '<div class="txt-dim" style="font-size:12px;">' + m.arenaDesc + '</div>' +
@@ -358,9 +358,17 @@ SL.core.monarchs = {
       var sb = SL.core.combatSquadBoss.ensureCombatMeta(s, s.combat);
       sb.minions = (m.minions || []).map(function(mn) {
         var hpM = Math.max(120, Math.round(monHp * (mn.hpPct || 0.22)));
+        var mp = Math.max(90, Math.round((m.poise || 400) * 0.35));
+        var rRole = mn.role === "tank" ? "tank" : (mn.role === "healer" ? "healer" : "buffer");
+        if (mn.id === "m_igris") rRole = "striker";
+        if (mn.id === "m_ice_elf" || mn.id === "m_portal_mage1") rRole = "buffer";
         return {
-          id: mn.id, ico: mn.ico, name: mn.name, role: mn.role,
-          hp: hpM, maxHp: hpM, atk: Math.max(25, Math.round(m.atk * (mn.atkPct || 0.42))), alive: true
+          id: mn.id, ico: mn.ico, name: mn.name, role: rRole,
+          roleLabel: rRole === "healer" ? "Лекарь" : (rRole === "tank" ? "Страж-Щит" : (rRole === "buffer" ? "Шаман-Бафф" : "Налётчик")),
+          hp: hpM, maxHp: hpM, atk: Math.max(25, Math.round(m.atk * (mn.atkPct || 0.42))),
+          def: Math.max(10, Math.round((m.def || 100) * 0.55)),
+          poise: mp, maxPoise: mp, brokenTurns: 0, bleedTurns: 0, stunned: false, alive: true,
+          desc: rRole === "healer" ? "Лечит Монарха и свиту" : (rRole === "tank" ? "Накладывает Щит-барьер и режет урон (-20%)" : (rRole === "buffer" ? "Усиливает атаку Монарха (+25%)" : "Быстрые удары и кровоток"))
         };
       });
       sb.affixes = [];

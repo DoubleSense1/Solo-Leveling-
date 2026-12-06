@@ -8,57 +8,57 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
 
   var lateOverrides = {
     mon_baran: {
-      rank: "S", recLevel: 24, reqDefeated: 0,
-      hp: 78000, atk: 680, def: 320, crit: 24, poise: 420,
-      gold: 6500, won: 450000, rep: 550, essence: 120, drainResist: 0.45,
+      rank: "S", recLevel: 24, recPower: 3200, reqDefeated: 0,
+      hp: 165000, atk: 1350, def: 620, crit: 24, poise: 560,
+      gold: 14000, won: 1100000, rep: 550, essence: 140, drainResist: 0.45,
       worldDebuff: { id: "power_grid", incomePenalty: 0.12, desc: "⚡ Сбой энергосети Сеула (-12% дохода цепочек)" }
     },
     mon_queresha: {
-      rank: "S", recLevel: 26, reqDefeated: 0,
-      hp: 105000, atk: 760, def: 370, crit: 25, poise: 460,
-      gold: 8000, won: 620000, rep: 680, essence: 150, drainResist: 0.72,
+      rank: "S", recLevel: 26, recPower: 4500, reqDefeated: 0,
+      hp: 230000, atk: 1550, def: 720, crit: 25, poise: 640,
+      gold: 18000, won: 1600000, rep: 680, essence: 180, drainResist: 0.72,
       worldDebuff: { id: "plague_wave", desc: "🪲 Эпидемия чумы: повышенный риск в Сеуле" }
     },
     mon_sillad: {
-      rank: "S", recLevel: 29, reqDefeated: 1,
-      hp: 158000, atk: 980, def: 490, crit: 28, poise: 540,
-      gold: 11500, won: 950000, rep: 900, essence: 210, drainResist: 0.55,
+      rank: "S", recLevel: 29, recPower: 6200, reqDefeated: 1,
+      hp: 340000, atk: 1950, def: 950, crit: 28, poise: 740,
+      gold: 26000, won: 2400000, rep: 900, essence: 240, drainResist: 0.55,
       worldDebuff: { id: "frost_seoul", desc: "❄️ Вечная зима: повышенные расходы Сеула" }
     },
     mon_rakan: {
-      rank: "S", recLevel: 31, reqDefeated: 2,
-      hp: 198000, atk: 1220, def: 520, crit: 32, poise: 580,
-      gold: 14000, won: 1250000, rep: 1100, essence: 260, drainResist: 0.58,
+      rank: "S", recLevel: 31, recPower: 8000, reqDefeated: 2,
+      hp: 440000, atk: 2400, def: 1050, crit: 32, poise: 840,
+      gold: 34000, won: 3200000, rep: 1100, essence: 310, drainResist: 0.58,
       worldDebuff: { id: "beast_frenzy", desc: "🐺 Звериная ярость: усиление врагов Врат" }
     },
     mon_legia: {
-      rank: "SS", recLevel: 34, reqDefeated: 3,
-      hp: 275000, atk: 1380, def: 740, crit: 24, poise: 780,
-      gold: 18500, won: 1800000, rep: 1400, essence: 320, drainResist: 0.60,
+      rank: "SS", recLevel: 34, recPower: 10500, reqDefeated: 3,
+      hp: 620000, atk: 2800, def: 1450, crit: 26, poise: 1020,
+      gold: 46000, won: 4800000, rep: 1400, essence: 390, drainResist: 0.60,
       worldDebuff: { id: "titan_quake", desc: "🗿 Землетрясения: ослабление баррикад Сеула" }
     },
     mon_tarnak: {
-      rank: "SS", recLevel: 36, reqDefeated: 4,
-      hp: 345000, atk: 1560, def: 960, crit: 26, poise: 860,
-      gold: 23000, won: 2400000, rep: 1700, essence: 390, drainResist: 0.62,
+      rank: "SS", recLevel: 36, recPower: 13500, reqDefeated: 4,
+      hp: 790000, atk: 3200, def: 1850, crit: 28, poise: 1160,
+      gold: 60000, won: 6800000, rep: 1700, essence: 480, drainResist: 0.62,
       worldDebuff: { id: "iron_curtain", desc: "⚙️ Железный занавес: +15% брони боссам" }
     },
     mon_yogumunt: {
-      rank: "SS", recLevel: 39, reqDefeated: 5,
-      hp: 460000, atk: 1880, def: 880, crit: 32, poise: 840,
-      gold: 30000, won: 3600000, rep: 2200, essence: 520, drainResist: 0.68,
+      rank: "SS", recLevel: 39, recPower: 17000, reqDefeated: 5,
+      hp: 1050000, atk: 3850, def: 1750, crit: 34, poise: 1220,
+      gold: 80000, won: 9800000, rep: 2200, essence: 640, drainResist: 0.68,
       worldDebuff: { id: "rift_chaos", desc: "🌀 Искажение пространства на Бирже" }
     },
     mon_ashborn: {
-      rank: "SS", recLevel: 42, reqDefeated: 6,
-      hp: 640000, atk: 2350, def: 1080, crit: 35, poise: 980,
-      gold: 42000, won: 5500000, rep: 3000, essence: 760, drainResist: 0.72,
+      rank: "SS", recLevel: 42, recPower: 22000, reqDefeated: 6,
+      hp: 1480000, atk: 4800, def: 2150, crit: 36, poise: 1450,
+      gold: 110000, won: 15000000, rep: 3000, essence: 920, drainResist: 0.72,
       worldDebuff: { id: "shadow_trial", desc: "🌑 Испытание Тени (Чертоги)" }
     },
     mon_antares: {
-      rank: "SS", recLevel: 45, reqDefeated: 7,
-      hp: 960000, atk: 3100, def: 1380, crit: 40, poise: 1250,
-      gold: 75000, won: 12000000, rep: 5000, essence: 1350, drainResist: 0.78,
+      rank: "SS", recLevel: 45, recPower: 30000, reqDefeated: 7,
+      hp: 2200000, atk: 6400, def: 2800, crit: 42, poise: 1850,
+      gold: 180000, won: 28000000, rep: 5000, essence: 1650, drainResist: 0.78,
       worldDebuff: { id: "dragon_apocalypse", incomePenalty: 0.18, desc: "🐉 АПОКАЛИПСИС ДРАКОНА (-18% дохода Сеула!)" }
     }
   };
@@ -72,7 +72,8 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
     if (!s) return out;
     this.ensureFields(s);
     SL.data.canonicalMonarchs.forEach(function(m) {
-      if (s.level >= m.recLevel && s.defeatedMonarchs.indexOf(m.id) === -1 && m.worldDebuff) {
+      var curPowM = SL.core.state.getPowerRating();
+      if (curPowM >= (m.recPower || 1600) && s.defeatedMonarchs.indexOf(m.id) === -1 && m.worldDebuff) {
         out.list.push({ monarch: m.name, desc: m.worldDebuff.desc });
         if (m.worldDebuff.incomePenalty) out.incomePenalty += m.worldDebuff.incomePenalty;
       }
@@ -86,8 +87,9 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
     if (SL.core.stability97 && SL.core.stability97.guardPrisonBlock("Трон Монархов")) return;
     var s = SL.core.state.run;
     var m = this.getMonarchById(monarchId);
-    if (s && m && s.level < Math.max(15, m.recLevel - 5)) {
-      SL.ui.toast("Для Лейт-Монарха " + m.name + " нужен минимум Ур." + Math.max(15, m.recLevel - 5) + " (реком. Ур." + m.recLevel + "+)!", "danger");
+    var minMPow = Math.round((m && m.recPower ? m.recPower : 1600) * 0.65);
+    if (s && m && SL.core.state.getPowerRating() < minMPow) {
+      SL.ui.toast("Для Лейт-Монарха " + m.name + " нужна минимум Мощь " + minMPow.toLocaleString("ru-RU") + " (реком. " + (m.recPower || 1600).toLocaleString("ru-RU") + "+)!", "danger");
       return;
     }
     var ret = origChallenge130.call(this, monarchId, isSolo);

@@ -147,7 +147,6 @@ window.SL.data.soloDungeonThemes = [
 window.SL.data.urgentSystemQuests = [
   { id: "uq_kills",  title: "Срочный приказ: Зачистка",        desc: "Уничтожь 4 монстров/орд в любых Вратах",        metric: "monsters", goal: 4 },
   { id: "uq_gate",   title: "Срочный приказ: Закрыть Разлом",  desc: "Полностью зачисти 1 любые Врата",               metric: "gates",    goal: 1 },
-  { id: "uq_poise",  title: "Срочный приказ: Сокрушение",      desc: "Соверши 3 Пробития Стойки врага в боях",        metric: "poise",    goal: 3 },
   { id: "uq_arena",  title: "Срочный приказ: Проверка Силы",   desc: "Одержи 1 победу на Арене Гильдий",              metric: "arena",    goal: 1 },
   { id: "uq_stones", title: "Срочный приказ: Добыча Маны",     desc: "Сдай камни на бирже или добудь 5 маг. камней",  metric: "stones",   goal: 5 }
 ];

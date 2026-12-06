@@ -26,12 +26,12 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
   var ssRebalance = {
     ss_war_horizon_split: {
       minLevel: 34, costGold: 42000, cd: 5,
-      desc: "Сокрушающий разрез (×4.2 от Силы, пробитие брони, ×2.2 по Ордам). Ломает 100% Стойки обычных врагов (55% на Монархах)!",
-      unlockDesc: "Совершить ≥ 120 Пробитий Стойки в боях и достичь ранга S",
+      desc: "Сокрушающий разрез (×4.2 от Силы, пробитие брони, ×2.2 по Ордам) и оглушение обычных врагов!",
+      unlockDesc: "Победить ≥ 45 Боссов в боях и достичь ранга S",
       unlockProgress: function(s) {
-        var br = (s.questStats && s.questStats.poiseBreaks) ? s.questStats.poiseBreaks : 0;
+        var br = s.bossesKilled || 0;
         var rkOk = SL.core.state.getRankIndex(s.rank || "E") >= 5;
-        return { cur: Math.min(120, br), max: 120, extraNeed: rkOk ? null : "Нужен ранг S+" };
+        return { cur: Math.min(45, br), max: 45, extraNeed: rkOk ? null : "Нужен ранг S+" };
       },
       extraCheck: function(s) { return SL.core.state.getRankIndex(s.rank || "E") >= 5; }
     },
@@ -125,12 +125,12 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
     ss_ass_between_seconds: {
       minLevel: 36, costGold: 54000, cd: 5,
       desc: "Мгновенный рывок (×4.1 Ловкости, игнор брони, 100% Крит), Кровотечение на 4 хода и уклонение от ответной атаки!",
-      unlockDesc: "Победить ≥ 15 охотников / заказных целей И достичь Ур. 36+",
+      unlockDesc: "Победить ≥ 15 охотников / заказных целей И достичь Мощи ≥ 4 800",
       unlockProgress: function(s) {
         var k = Math.max(s.humansKilled || 0, s.hitsCompleted || 0);
         return { cur: Math.min(15, k), max: 15 };
       },
-      extraCheck: function(s) { return Math.max(s.humansKilled || 0, s.hitsCompleted || 0) >= 15 && (s.level || 1) >= 36; }
+      extraCheck: function(s) { return Math.max(s.humansKilled || 0, s.hitsCompleted || 0) >= 15 && SL.core.state.getPowerRating() >= 4800; }
     },
     ss_ass_blood_moon: {
       minLevel: 35, costGold: 50000,
@@ -283,7 +283,8 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
     };
     SL.core.skillsReform.isUniqueSSUnlocked = function(s, sk) {
       if (!s || !sk) return false;
-      if (sk.minLevel && (s.level || 1) < sk.minLevel) return false;
+      var reqPowU = SL.core.state.getSkillMinPower ? SL.core.state.getSkillMinPower(sk) : 0;
+      if (reqPowU > 0 && SL.core.state.getPowerRating() < reqPowU) return false;
       return SL.core.skillsReform.checkSSUnlock(sk, s).ok;
     };
   }
@@ -304,7 +305,7 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
     var s = SL.core.state.run, c = s ? s.combat : null, e = c ? c.enemy : null;
     if (e && e.stunned && (c.isMonarch || c.isRift130 || c.isPantheon130 || c.isOuterRift130) && !(e.brokenTurns > 0)) {
       e.stunned = false;
-      this.addCLog("warn", "👑 [Иммунитет Владыки] " + e.name + " сбросил случайное оглушение! (Оглушить можно только Пробитием Стойки!)");
+      this.addCLog("warn", "👑 [Иммунитет Владыки] " + e.name + " сбросил оглушение!");
     }
     return origEnTurnStun132.call(this, extraCounter);
   };

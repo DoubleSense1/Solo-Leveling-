@@ -157,8 +157,12 @@ if (SL.core && SL.core.state) {
 
   var weapons = [], armors = [], artifacts = [];
 
+  // v1.4.3: Цены ВСЕХ 120 товаров Золотого Магазина увеличены в ×6 раз, характеристики оригинальные (без космической имбы)!
+  // v1.7.5: Цены Золотого Магазина дополнительно увеличены в ×2 (итого ×12 от базовых)!
+  var GOLD_PRICE_MULT_143 = 12;
+
   window.SL.data.goldShopItems = RAW_ITEMS.map(function(r) {
-    var id = r[0], rawCat = r[1], rank = r[2], ico = r[3], name = r[4], goldCost = r[5], data = r[6], desc = r[7];
+    var id = r[0], rawCat = r[1], rank = r[2], ico = r[3], name = r[4], goldCost = Math.round(r[5] * GOLD_PRICE_MULT_143), data = r[6], desc = r[7];
     var displayCat = (rawCat === "ring" || rawCat === "amulet") ? "relic" : rawCat;
     var equipSlot = null; // "weapon" | "armor" | "ring" | "amulet" | "rune"
 
@@ -361,7 +365,7 @@ SL.core.goldShop = {
 
   getBaseAuctionWon: function(item) {
     if (!item) return 500000;
-    var rankBonus = { C: 1200, B: 1450, A: 1750, S: 2150, SS: 2600 }[item.rank] || 1400;
+    var rankBonus = { C: 360, B: 440, A: 540, S: 680, SS: 850 }[item.rank] || 420;
     if (item.cat === "trophy") rankBonus = Math.round(rankBonus * 1.28);
     return Math.round((item.goldCost * rankBonus) / 10000) * 10000;
   },
@@ -552,11 +556,11 @@ SL.core.goldShop = {
     if (u === "restore_full") {
       s.hp = s.maxHp; s.mp = s.maxMp; s.hunger = 100; s.fatigue = 0;
       msg = "100% HP/MP, 100% сытости и 0 усталости!";
-    } else if (u === "stat_str_2") { s.stats.str += 2; msg = "+2 Силы (STR) навсегда!"; }
-    else if (u === "stat_agi_2") { s.stats.agi += 2; msg = "+2 Ловкости (AGI) навсегда!"; }
-    else if (u === "stat_vit_2") { s.stats.vit += 2; msg = "+2 Живучести (VIT) навсегда!"; }
-    else if (u === "stat_int_2") { s.stats.int += 2; msg = "+2 Интеллекта (INT) навсегда!"; }
-    else if (u === "stat_per_2") { s.stats.per += 2; msg = "+2 Восприятия (PER) навсегда!"; }
+    } else if (u === "stat_str_2") { s.stats.str += 2; msg = "+2 Силы навсегда!"; }
+    else if (u === "stat_agi_2") { s.stats.agi += 2; msg = "+2 Ловкости навсегда!"; }
+    else if (u === "stat_vit_2") { s.stats.vit += 2; msg = "+2 Живучести навсегда!"; }
+    else if (u === "stat_int_2") { s.stats.int += 2; msg = "+2 Интеллекта навсегда!"; }
+    else if (u === "stat_per_2") { s.stats.per += 2; msg = "+2 Восприятия навсегда!"; }
     else if (u === "stat_all_2" || u === "stat_all_4" || u === "stat_all_15") {
       var add = u === "stat_all_15" ? 15 : (u === "stat_all_4" ? 4 : 2);
       ["str", "agi", "vit", "int", "per"].forEach(function(k) { s.stats[k] += add; });
@@ -579,7 +583,7 @@ SL.core.goldShop = {
       SL.core.state.addReputation(200);
       SL.core.state.recalcDerived(true);
       s.hp = s.maxHp; s.mp = s.maxMp;
-      msg = "СВЯТАЯ ВОДА ЖИЗНИ: +8 ко ВСЕМ статам, 100% HP/MP, 0 травм и +200 Реп.!";
+      msg = "СВЯТАЯ ВОДА ЖИЗНИ: +8 ко ВСЕМ статам, 100% ОЗ/Маны, 0 травм и +200 Реп.!";
     } else if (u === "solo_key_B" || u === "solo_key_A" || u === "solo_key_S") {
       var kr = u.slice(-1);
       if (SL.core.repSolo && SL.core.repSolo.grantSoloKey) {
@@ -792,9 +796,21 @@ SL.core.goldShop = {
       var it = self.getItemById(id);
       if (!it || it.cat === "elixir") return;
       seen[id] = true;
+      var gRfLv = (SL.core.balance130 && SL.core.balance130.getReforgeLevel) ? SL.core.balance130.getReforgeLevel(s, id) : 0;
+      var gNat = self.getNativeGearById(id, it.equipSlot);
+      var gDisp = (gRfLv > 0 && gNat && gNat.item && SL.core.balance130 && SL.core.balance130.applyReforgeToItem)
+        ? SL.core.balance130.applyReforgeToItem(gNat.item, it.equipSlot, s, gRfLv)
+        : null;
+      var gModsTxt = gDisp
+        ? (it.equipSlot === "weapon"
+          ? ("АТК +" + (gDisp.atk || 0) + " • Крит +" + (gDisp.crit || 0) + "% • Заточка +" + gRfLv)
+          : (it.equipSlot === "armor"
+            ? ("Защ. +" + (gDisp.def || 0) + " • ОЗ +" + (gDisp.hp || 0) + " • Заточка +" + gRfLv)
+            : self.formatMods(gDisp.mods || {})))
+        : self.formatMods(it.data);
       out.push({
-        id: id, slot: it.equipSlot, rank: it.rank, name: it.ico + " " + it.name,
-        desc: it.desc, modsTxt: self.formatMods(it.data),
+        id: id, slot: it.equipSlot, rank: it.rank, name: it.ico + " " + it.name + (gRfLv > 0 ? " [+" + gRfLv + "]" : ""),
+        desc: it.desc, modsTxt: gModsTxt,
         currency: "gold", goldItem: it, nativeItem: null,
         count: g.bag[id], equipped: self.isEquippedOnMain(s, id)
       });
@@ -810,24 +826,36 @@ SL.core.goldShop = {
         s[ak].forEach(function(id) { if (id && wonIds.indexOf(id) === -1) wonIds.push(id); });
       }
     });
+    if (Array.isArray(s.monarchRelicsOwned)) {
+      s.monarchRelicsOwned.forEach(function(id) { if (id && wonIds.indexOf(id) === -1) wonIds.push(id); });
+    }
+    if (s.endgame130 && Array.isArray(s.endgame130.mythicsCrafted)) {
+      s.endgame130.mythicsCrafted.forEach(function(mi) {
+        if (mi && mi.id && wonIds.indexOf(mi.id) === -1) wonIds.push(mi.id);
+      });
+    }
 
     wonIds.forEach(function(id) {
       if (!id || seen[id]) return;
       var nat = self.getNativeGearById(id);
       if (!nat || !nat.item || nat.item._isGoldShop) return;
-      var isMonarchOrSpecial = !(nat.item.price > 0);
+      var isMythicCraft = !!(nat.item.isMythicCraft || (id && id.indexOf("myth_") === 0));
+      var isMonarchOrSpecial = isMythicCraft || !(nat.item.price > 0);
       // Пропускаем базовые голые кулаки/пустую броню
       if (/кулак|нет брони|fists|none/i.test(nat.item.name || nat.item.id || "")) return;
       seen[id] = true;
+      var dispItem = (SL.core.balance130 && SL.core.balance130.applyReforgeToItem)
+        ? SL.core.balance130.applyReforgeToItem(nat.item, nat.slot, s)
+        : nat.item;
       var statsTxt = nat.slot === "weapon"
-        ? ("ATK +" + (nat.item.atk || 0) + " • Крит +" + (nat.item.crit || 0) + "%")
+        ? ("АТК +" + (dispItem.atk || 0) + " • Крит +" + (dispItem.crit || 0) + "%" + (dispItem.bonusStr ? " • Сила +" + dispItem.bonusStr : "") + (dispItem.bonusInt ? " • Инт +" + dispItem.bonusInt : ""))
         : (nat.slot === "armor"
-          ? ("Защ. +" + (nat.item.def || 0) + " • HP +" + (nat.item.hp || 0))
-          : self.formatMods(nat.item.mods || {}));
+          ? ("Защ. +" + (dispItem.def || 0) + " • ОЗ +" + (dispItem.hp || 0) + (dispItem.mp ? " • Мана +" + dispItem.mp : ""))
+          : self.formatMods(dispItem.mods || {}));
       out.push({
-        id: id, slot: nat.slot, rank: nat.item.rank || "E", name: nat.item.name,
-        desc: nat.item.desc || "", modsTxt: statsTxt,
-        currency: isMonarchOrSpecial ? "relic_boss" : "won",
+        id: id, slot: nat.slot, rank: dispItem.rank || "E", name: dispItem.name,
+        desc: dispItem.desc || "", modsTxt: statsTxt,
+        currency: isMythicCraft ? "mythic_craft" : (isMonarchOrSpecial ? "relic_boss" : "won"),
         goldItem: null, nativeItem: nat.item,
         count: (g.wonOwned[id] && g.wonOwned[id].count) ? g.wonOwned[id].count : 1,
         equipped: self.isEquippedOnMain(s, id)
@@ -864,6 +892,8 @@ SL.core.goldShop = {
         sellBtns =
           '<button class="btn btn-gold" style="min-height:38px;padding:6px;font-size:11px;" onclick="SL.core.goldShop.sellGoldItemForGold(\'' + entry.id + '\')">🪙 Продать (+' + gRef.toLocaleString("ru-RU") + ' 🪙)</button>' +
           '<button class="btn btn-violet" style="min-height:38px;padding:6px;font-size:11px;" ' + (cd > 0 ? "disabled" : "") + ' onclick="SL.core.goldShop.openListAuctionModal(\'' + entry.id + '\')">🔨 Аукцион ₩ ' + (cd > 0 ? ("(" + cd + "д)") : "") + '</button>';
+      } else if (entry.currency === "mythic_craft") {
+        sellBtns = '<span class="pill pill-violet" style="text-align:center;">🌌 Мифик Кузницы</span>';
       } else {
         sellBtns = '<span class="pill pill-gold" style="text-align:center;">🏆 Бесценный трофей</span>';
       }
@@ -874,7 +904,7 @@ SL.core.goldShop = {
           '<span class="pill ' + (entry.equipped ? "pill-gold" : "") + '">' + (entry.equipped ? "✔ НАДЕТО" : (self.SLOT_LABEL[entry.slot] || entry.slot)) + '</span>' +
         '</div>' +
         (entry.modsTxt ? '<div style="font-size:11.5px;color:#6ee7b7;font-weight:800;">✦ ' + entry.modsTxt + '</div>' : '') +
-        '<div class="txt-dim" style="font-size:11px;">' + (entry.currency === "won" ? "Куплено за Воны ₩ (продажа только за ₩)" : (entry.currency === "gold" ? "Эксклюзив за Золото 🪙 (продажа за 🪙 или Аукцион за ₩ раз в 7 дн.)" : "Реликвия Босса")) + '</div>' +
+        '<div class="txt-dim" style="font-size:11px;">' + (entry.currency === "won" ? "Куплено за Воны ₩ (продажа только за ₩)" : (entry.currency === "gold" ? "Эксклюзив за Золото 🪙 (продажа за 🪙 или Аукцион за ₩ раз в 7 дн.)" : (entry.currency === "mythic_craft" ? "Синтезированный Мифик Бездны (сохраняется в NG+)" : "Реликвия Босса"))) + '</div>' +
         '<div class="grid-2">' +
           '<button class="btn ' + (entry.equipped ? "btn-ghost" : "btn-primary") + '" style="min-height:38px;padding:6px;font-size:11.5px;" onclick="SL.core.goldShop.equipOnMain(\'' + entry.id + '\',\'' + entry.slot + '\')">' + (entry.equipped ? "Снять с героя" : "⚡ Надеть на героя") + '</button>' +
           (entry.currency === "won" ? sellBtns : '<div class="stack" style="gap:4px;">' + sellBtns + '</div>') +
@@ -1089,14 +1119,24 @@ SL.core.goldShop = {
     if (!s) return p;
     if (s.weaponId && s.weaponId.indexOf("gs_w") === 0) {
       var w = (SL.data.goldShopNative.weapons || []).find(function(x) { return x.id === s.weaponId; });
+      var wRf = (SL.core.balance130 && SL.core.balance130.getReforgeLevel) ? SL.core.balance130.getReforgeLevel(s, s.weaponId) : 0;
+      var wMult = 1 + wRf * 0.15;
       if (w && w.extraMods) {
-        Object.keys(w.extraMods).forEach(function(k) { if (w.extraMods[k]) p[k] = (p[k] || 0) + w.extraMods[k]; });
+        Object.keys(w.extraMods).forEach(function(k) {
+          if (!w.extraMods[k]) return;
+          p[k] = (p[k] || 0) + (k === "lifesteal" ? w.extraMods[k] : Math.round(w.extraMods[k] * wMult));
+        });
       }
     }
     if (s.armorId && s.armorId.indexOf("gs_a") === 0) {
       var a = (SL.data.goldShopNative.armors || []).find(function(x) { return x.id === s.armorId; });
+      var aRf = (SL.core.balance130 && SL.core.balance130.getReforgeLevel) ? SL.core.balance130.getReforgeLevel(s, s.armorId) : 0;
+      var aMult = 1 + aRf * 0.15;
       if (a && a.extraMods) {
-        Object.keys(a.extraMods).forEach(function(k) { if (a.extraMods[k]) p[k] = (p[k] || 0) + a.extraMods[k]; });
+        Object.keys(a.extraMods).forEach(function(k) {
+          if (!a.extraMods[k]) return;
+          p[k] = (p[k] || 0) + (k === "lifesteal" ? a.extraMods[k] : Math.round(a.extraMods[k] * aMult));
+        });
       }
     }
     return p;

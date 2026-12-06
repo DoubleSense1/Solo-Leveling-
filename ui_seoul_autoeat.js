@@ -219,7 +219,7 @@ SL.core.autoEat = {
     // Крупные интерактивные плитки действий в районе!
     var inDojo = (s.zoneId === "zone_dojo");
     var restSub = s.debt > 0 ? "Закрыто из-за долга!" : (s.hunger <= 20 ? "Сначала поешь!" : ("-" + hObj.restFat + "% усталости"));
-    var retestSub = nextReq ? ("Ур." + nextReq.level + " • Сила " + nextReq.power + " • Реп." + nextReq.rep) : "Максимальный ранг!";
+    var retestSub = nextReq ? ("Мощь " + nextReq.power.toLocaleString("ru-RU") + " • Реп." + nextReq.rep) : "Максимальный ранг!";
 
     var newActionPanel =
       '<div class="sys-panel pad stack">' +

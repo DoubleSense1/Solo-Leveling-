@@ -27,7 +27,7 @@ window.SL.data.casinoArtifacts = [
 ];
 
 SL.core.minigames = {
-  CASINO_DAILY_LIMIT: 12,
+  CASINO_DAILY_LIMIT: 999999,
   _reactTimer: null,
   _reactState: null,
   _bjState: null,
@@ -124,7 +124,7 @@ SL.core.minigames = {
           '</button>' +
         '</div>' +
 
-        '<div class="sys-title"><span>🎰 Подпольное Казино Каннама (Лимит: ' + casLeft + '/' + this.CASINO_DAILY_LIMIT + ')</span></div>' +
+        '<div class="sys-title"><span>🎰 Подпольное Казино Каннама • ∞ Без лимита</span></div>' +
         '<div class="action-tile-grid">' +
           '<button class="action-tile tile-gold" onclick="SL.core.minigames.openBlackjackModal()">' +
             '<div class="action-tile-top"><span class="action-tile-ico">🃏</span><span class="action-tile-tag">×2 / ×2.5</span></div>' +
@@ -302,7 +302,7 @@ SL.core.minigames = {
     var s = SL.core.state.run;
     this.ensureFields(s);
     var m = s.mgState;
-    if (m.casinoPlayedToday >= this.CASINO_DAILY_LIMIT) { SL.ui.toast("Дневной лимит Казино исчерпан!", "warn"); return; }
+    // Без дневного лимита (v1.5.0)
     if (s.won < this._betAmount) { SL.ui.toast("Не хватает Вон для ставки!", "danger"); return; }
 
     s.won -= this._betAmount;
@@ -426,7 +426,7 @@ SL.core.minigames = {
     var s = SL.core.state.run;
     this.ensureFields(s);
     var m = s.mgState;
-    if (m.casinoPlayedToday >= this.CASINO_DAILY_LIMIT || s.won < this._betAmount) return;
+    if (s.won < this._betAmount) { SL.ui.toast("Не хватает Вон для ставки!", "danger"); return; }
 
     s.won -= this._betAmount;
     m.casinoPlayedToday += 1;
@@ -505,7 +505,7 @@ SL.core.minigames = {
     var s = SL.core.state.run;
     this.ensureFields(s);
     var m = s.mgState;
-    if (m.casinoPlayedToday >= this.CASINO_DAILY_LIMIT || s.won < this._betAmount) return;
+    if (s.won < this._betAmount) { SL.ui.toast("Не хватает Вон для ставки!", "danger"); return; }
 
     s.won -= this._betAmount;
     m.casinoPlayedToday += 1;

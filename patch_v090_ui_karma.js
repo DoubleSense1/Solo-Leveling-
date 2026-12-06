@@ -218,7 +218,7 @@ SL.core.karmaUI = {
       s.lootboxesOpened += 1;
 
       var rIdx = SL.core.state.getRankIndex(s.rank || "E");
-      var eligibleForSS = (rIdx >= 3) || ((s.level || 1) >= 25); // Минимум B-ранг или Ур. 25!
+      var eligibleForSS = (rIdx >= 3) || (SL.core.state.getPowerRating() >= 860); // Минимум B-ранг или Мощь 860!
 
       var hasUnownedMythic = eligibleForSS && SL.data.lootboxMythicSkills && SL.data.spiritualStands && (
         SL.data.lootboxMythicSkills.some(function(sk) { return s.ownedSkills.indexOf(sk.id) === -1; }) ||
@@ -302,7 +302,7 @@ SL.core.karmaUI = {
 
       var pityNote = eligibleForSS
         ? ('Шанс SS-навыка / Духовного Компаньона: <b>2%</b> • Гарант: <b>' + s.lootboxMythicPity + '/' + pityMax + '</b>')
-        : ('🔒 Уникальные SS-навыки и Духовные Компаньоны открываются с <b>B-ранга</b> или <b>Ур. 25</b>!');
+        : ('🔒 Уникальные SS-навыки и Духовные Компаньоны открываются с <b>B-ранга</b> или <b>Мощи 860+</b>!');
 
       SL.core.state.recalcDerived(false);
       SL.core.state.saveRun();

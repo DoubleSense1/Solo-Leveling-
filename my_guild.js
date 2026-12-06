@@ -590,9 +590,9 @@ SL.core.myGuild = {
 
     // ВАРИАНТ 3: ИГРОК ПОКА ОДИНОЧКА — ВЫБОР ВСТУПИТЬ В ОДНУ ИЗ 30 ГИЛЬДИЙ ИЛИ ОСНОВАТЬ СВОЮ!
     var reqGuildRep = Math.ceil(150 * kEff.repReqMult);
-    var canFound = s.level >= 10 && s.reputation >= reqGuildRep && s.won >= 2500000;
+    var canFound = SL.core.state.getPowerRating() >= 650 && s.reputation >= reqGuildRep && s.won >= 2500000;
     var createBox = '<div class="sys-panel pad stack" style="border-color:var(--gold);">' +
-      '<div class="sys-title"><span class="txt-gold">[ 👑 ОСНОВАТЬ СОБСТВЕННУЮ ГИЛЬДИЮ ]</span><span class="pill">Ур.10 • Реп.' + reqGuildRep + ' • 2.5М ₩</span></div>' +
+      '<div class="sys-title"><span class="txt-gold">[ 👑 ОСНОВАТЬ СОБСТВЕННУЮ ГИЛЬДИЮ ]</span><span class="pill">Мощь 650 • Реп.' + reqGuildRep + ' • 2.5М ₩</span></div>' +
       '<input id="myg-new-name" class="sys-input" placeholder="Придумай название гильдии..." />' +
       '<button class="btn btn-gold" ' + (canFound ? "" : "disabled") + ' onclick="SL.core.world.foundGuild(document.getElementById(\'myg-new-name\').value)">🏛 Основать гильдию (2 500 000 ₩)</button>' +
     '</div>';

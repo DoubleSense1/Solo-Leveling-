@@ -29,27 +29,27 @@ if (SL.core && SL.core.state) {
 // ==========================================
 window.SL.data.auctionGear = {
   weapons: [
-    { id: "aw_e_jade_dagger",  rank: "E",  kind: "Кинжал Аукциона", name: "Нефритовый Клык Каннама",    atk: 26,  crit: 12, bonusAgi: 2, price: 85000,    desc: "Редкий коллекционный кинжал без изъянов (+2 Ловкости)." },
-    { id: "aw_d_cobalt_blade", rank: "D",  kind: "Меч Аукциона",    name: "Кобальтовая Сабля Вихря",    atk: 62,  crit: 15, bonusStr: 3, price: 240000,   desc: "Выкована из сердечника D-босса (+3 Силы)." },
-    { id: "aw_c_astral_staff", rank: "C",  kind: "Посох Аукциона",  name: "Астральный Жезл Тэджона",    atk: 128, crit: 16, mp: 45, bonusInt: 5, price: 680000, desc: "Элитный магический катализатор (+45 MP, +5 Интеллекта)." },
-    { id: "aw_b_crimson_spear",rank: "B",  kind: "Копьё Аукциона",  name: "Алое Копьё Бастиона",        atk: 245, crit: 20, bonusStr: 6, lifesteal: 0.04, price: 1850000, desc: "Пробивает тяжёлую чешую (+6 Силы, +4% вампиризма)." },
-    { id: "aw_a_storm_katana", rank: "A",  kind: "Катана Аукциона", name: "Катана Грозового Дракона",   atk: 460, crit: 25, bonusAgi: 9, bonusPer: 5, price: 4800000, desc: "Легендарный лот Азии (+9 Ловкости, +5 Восприятия)." },
-    { id: "aw_s_sovereign_axe",rank: "S",  kind: "Секира Аукциона", name: "Секира Первородного Пламени",atk: 840, crit: 30, bonusStr: 14, lifesteal: 0.07, price: 13500000, desc: "Трофей S-разлома без проклятий (+14 Силы, +7% вампиризма)." }
+    { id: "aw_e_jade_dagger",  rank: "E",  kind: "Кинжал Аукциона", name: "Нефритовый Клык Каннама",    atk: 26,  crit: 12, bonusAgi: 2, price: 4250000,    desc: "Редкий коллекционный кинжал без изъянов (+2 Ловкости)." },
+    { id: "aw_d_cobalt_blade", rank: "D",  kind: "Меч Аукциона",    name: "Кобальтовая Сабля Вихря",    atk: 62,  crit: 15, bonusStr: 3, price: 12000000,   desc: "Выкована из сердечника D-босса (+3 Силы)." },
+    { id: "aw_c_astral_staff", rank: "C",  kind: "Посох Аукциона",  name: "Астральный Жезл Тэджона",    atk: 128, crit: 16, mp: 45, bonusInt: 5, price: 34000000, desc: "Элитный магический катализатор (+45 MP, +5 Интеллекта)." },
+    { id: "aw_b_crimson_spear",rank: "B",  kind: "Копьё Аукциона",  name: "Алое Копьё Бастиона",        atk: 245, crit: 20, bonusStr: 6, lifesteal: 0.04, price: 92500000, desc: "Пробивает тяжёлую чешую (+6 Силы, +4% вампиризма)." },
+    { id: "aw_a_storm_katana", rank: "A",  kind: "Катана Аукциона", name: "Катана Грозового Дракона",   atk: 460, crit: 25, bonusAgi: 9, bonusPer: 5, price: 240000000, desc: "Легендарный лот Азии (+9 Ловкости, +5 Восприятия)." },
+    { id: "aw_s_sovereign_axe",rank: "S",  kind: "Секира Аукциона", name: "Секира Первородного Пламени",atk: 840, crit: 30, bonusStr: 14, lifesteal: 0.07, price: 675000000, desc: "Трофей S-разлома без проклятий (+14 Силы, +7% вампиризма)." }
   ],
   armors: [
-    { id: "aa_e_silk_vest",    rank: "E",  kind: "Броня Аукциона",  name: "Шёлковый Жилет из Паутины",  def: 14,  hp: 55,  dodge: 5,  price: 80000,    desc: "Лёгкая аукционная броня (+5% уворота)." },
-    { id: "aa_d_titan_coat",   rank: "D",  kind: "Броня Аукциона",  name: "Плащ Закалённой Стали",      def: 34,  hp: 150, mp: 20,    price: 230000,   desc: "Сбалансированная защита для D-рейдов (+20 MP)." },
-    { id: "aa_c_mana_plate",   rank: "C",  kind: "Броня Аукциона",  name: "Кираса Кристального Стража", def: 74,  hp: 340, mp: 45,    price: 650000,   desc: "Поглощает удары орд (+45 MP)." },
-    { id: "aa_b_dragon_mail",  rank: "B",  kind: "Броня Аукциона",  name: "Кольчуга Виверны Хаоса",     def: 145, hp: 720, dodge: 8,  price: 1750000,  desc: "Редкая чешуя виверны (+8% уворота)." },
-    { id: "aa_a_aegis_armor",  rank: "A",  kind: "Броня Аукциона",  name: "Латы Императорского Щита",   def: 265, hp: 1450, mp: 90,   price: 4600000,  desc: "Флагманская броня аукциона Каннама (+90 MP)." },
-    { id: "aa_s_valkyrie_set", rank: "S",  kind: "Броня Аукциона",  name: "Доспех Архангела Шторма",    def: 490, hp: 2900, dodge: 12, mp: 160, price: 12800000, desc: "Вершина защитной ковки без проклятий (+12% уворота, +160 MP)." }
+    { id: "aa_e_silk_vest",    rank: "E",  kind: "Броня Аукциона",  name: "Шёлковый Жилет из Паутины",  def: 14,  hp: 55,  dodge: 5,  price: 4000000,    desc: "Лёгкая аукционная броня (+5% уворота)." },
+    { id: "aa_d_titan_coat",   rank: "D",  kind: "Броня Аукциона",  name: "Плащ Закалённой Стали",      def: 34,  hp: 150, mp: 20,    price: 11500000,   desc: "Сбалансированная защита для D-рейдов (+20 MP)." },
+    { id: "aa_c_mana_plate",   rank: "C",  kind: "Броня Аукциона",  name: "Кираса Кристального Стража", def: 74,  hp: 340, mp: 45,    price: 32500000,   desc: "Поглощает удары орд (+45 MP)." },
+    { id: "aa_b_dragon_mail",  rank: "B",  kind: "Броня Аукциона",  name: "Кольчуга Виверны Хаоса",     def: 145, hp: 720, dodge: 8,  price: 87500000,  desc: "Редкая чешуя виверны (+8% уворота)." },
+    { id: "aa_a_aegis_armor",  rank: "A",  kind: "Броня Аукциона",  name: "Латы Императорского Щита",   def: 265, hp: 1450, mp: 90,   price: 230000000,  desc: "Флагманская броня аукциона Каннама (+90 MP)." },
+    { id: "aa_s_valkyrie_set", rank: "S",  kind: "Броня Аукциона",  name: "Доспех Архангела Шторма",    def: 490, hp: 2900, dodge: 12, mp: 160, price: 640000000, desc: "Вершина защитной ковки без проклятий (+12% уворота, +160 MP)." }
   ],
   artifacts: [
-    { id: "ar_d_gold_signet",  rank: "D", slot: "ring",   name: "Перстень Золотого Брокера",   price: 210000,  mods: { goldPct: 16, crit: 5, per: 2 },          desc: "+16% Золота Системы, +5% крита, +2 Восприятия." },
-    { id: "ar_c_phoenix_drop", rank: "C", slot: "amulet", name: "Слеза Огненного Феникса",     price: 590000,  mods: { hpPct: 14, def: 18, injRes: 35 },        desc: "+14% HP, +18 защиты, +35% стойкости к травмам." },
-    { id: "ar_b_void_lens",    rank: "B", slot: "rune",   name: "Линза Охотника на Боссов",    price: 1600000, mods: { atkPct: 14, magicPct: 14, crit: 10 },    desc: "+14% физ. урона и магии, +10% крита." },
-    { id: "ar_a_crown_seal",   rank: "A", slot: "ring",   name: "Печать Национального Совета", price: 4200000, mods: { atkPct: 18, goldPct: 24, lifesteal: 0.05 }, desc: "+18% урона, +24% Золота, +5% вампиризма." },
-    { id: "ar_s_star_core",    rank: "S", slot: "rune",   name: "Сердце Падшей Звезды",        price: 11500000,mods: { atkPct: 24, magicPct: 24, hpPct: 18, mpPct: 22, crit: 14 }, desc: "Легендарная руна аукциона: +24% атак/магии, +18% HP, +22% MP, +14% крита." }
+    { id: "ar_d_gold_signet",  rank: "D", slot: "ring",   name: "Перстень Золотого Брокера",   price: 10500000,  mods: { goldPct: 16, crit: 5, per: 2 },          desc: "+16% Золота Системы, +5% крита, +2 Восприятия." },
+    { id: "ar_c_phoenix_drop", rank: "C", slot: "amulet", name: "Слеза Огненного Феникса",     price: 29500000,  mods: { hpPct: 14, def: 18, injRes: 35 },        desc: "+14% HP, +18 защиты, +35% стойкости к травмам." },
+    { id: "ar_b_void_lens",    rank: "B", slot: "rune",   name: "Линза Охотника на Боссов",    price: 80000000, mods: { atkPct: 14, magicPct: 14, crit: 10 },    desc: "+14% физ. урона и магии, +10% крита." },
+    { id: "ar_a_crown_seal",   rank: "A", slot: "ring",   name: "Печать Национального Совета", price: 210000000, mods: { atkPct: 18, goldPct: 24, lifesteal: 0.05 }, desc: "+18% урона, +24% Золота, +5% вампиризма." },
+    { id: "ar_s_star_core",    rank: "S", slot: "rune",   name: "Сердце Падшей Звезды",        price: 575000000,mods: { atkPct: 24, magicPct: 24, hpPct: 18, mpPct: 22, crit: 14 }, desc: "Легендарная руна аукциона: +24% атак/магии, +18% HP, +22% MP, +14% крита." }
   ]
 };
 

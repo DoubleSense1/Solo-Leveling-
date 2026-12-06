@@ -615,18 +615,19 @@ SL.core.endgame = {
 
     // 2. Сюжетная ветка Сон Джин-Ву
     var ch1Open = s.day >= 5 && arc.stage < 1;
-    var ch2Open = !s.jinwooDead && s.day >= 15 && s.level >= 5 && arc.stage === 1;
-    var ch3Open = s.day >= 30 && s.level >= 11 && (arc.stage === 2 || (s.jinwooDead && arc.stage < 3));
-    var ch4Open = s.day >= 45 && s.level >= 16 && arc.stage >= 3 && !arc.architectCleared;
+    var myPowEg = SL.core.state.getPowerRating();
+    var ch2Open = !s.jinwooDead && s.day >= 15 && myPowEg >= 350 && arc.stage === 1;
+    var ch3Open = s.day >= 30 && myPowEg >= 900 && (arc.stage === 2 || (s.jinwooDead && arc.stage < 3));
+    var ch4Open = s.day >= 45 && myPowEg >= 1800 && arc.stage >= 3 && !arc.architectCleared;
 
     var storyHtml = '<div class="sys-panel pad stack card-violet">' +
       '<div class="sys-title"><span class="txt-violet">[ СЮЖЕТ: ВТОРОЙ ИГРОК И СОН ДЖИН-ВУ ]</span><span class="pill pill-violet">Этап ' + arc.stage + '/4</span></div>' +
       '<div class="txt-dim" style="font-size:11.5px;">Статус Джин-Ву: <b>' + (s.jinwooDead ? "☠ Повержен тобой" : "Жив • Отн. " + s.jinwooRelation) + '</b></div>' +
       '<div class="stack" style="gap:5px;">' +
         '<button class="btn ' + (ch1Open ? "btn-violet" : "btn-ghost") + '" style="padding:7px;font-size:11.5px;" ' + (ch1Open ? "" : "disabled") + ' onclick="SL.core.endgame.triggerJinWooChapter(1)">' + (arc.stage >= 1 ? "✔ Глава I: Тень Картенона" : "📜 Глава I: Тень Картенона (День ≥ 5)") + '</button>' +
-        '<button class="btn ' + (ch2Open ? "btn-violet" : "btn-ghost") + '" style="padding:7px;font-size:11.5px;" ' + (ch2Open ? "" : "disabled") + ' onclick="SL.core.endgame.triggerJinWooChapter(2)">' + (arc.stage >= 2 ? "✔ Глава II: Аномальный Разлом" : "📜 Глава II: Аномальный Разлом (День ≥ 15, Ур.5)") + '</button>' +
-        '<button class="btn ' + (ch3Open ? "btn-violet" : "btn-ghost") + '" style="padding:7px;font-size:11.5px;" ' + (ch3Open ? "" : "disabled") + ' onclick="SL.core.endgame.triggerJinWooChapter(3)">' + (arc.stage >= 3 ? "✔ Глава III: Встреча Двух Игроков" : "📜 Глава III: Встреча Двух Игроков (День ≥ 30, Ур.11)") + '</button>' +
-        '<button class="btn ' + (ch4Open ? "btn-gold pulse-alert" : "btn-ghost") + '" style="padding:7px;font-size:11.5px;" ' + (ch4Open ? "" : "disabled") + ' onclick="SL.core.endgame.triggerJinWooChapter(4)">' + (arc.architectCleared ? "🏆 ФИНАЛ ПРОЙДЕН: Владыка Системы" : "🏛 Глава IV (ФИНАЛ): Храм Архитектора (День ≥ 45, Ур.16)") + '</button>' +
+        '<button class="btn ' + (ch2Open ? "btn-violet" : "btn-ghost") + '" style="padding:7px;font-size:11.5px;" ' + (ch2Open ? "" : "disabled") + ' onclick="SL.core.endgame.triggerJinWooChapter(2)">' + (arc.stage >= 2 ? "✔ Глава II: Аномальный Разлом" : "📜 Глава II: Аномальный Разлом (День ≥ 15, Мощь 350)") + '</button>' +
+        '<button class="btn ' + (ch3Open ? "btn-violet" : "btn-ghost") + '" style="padding:7px;font-size:11.5px;" ' + (ch3Open ? "" : "disabled") + ' onclick="SL.core.endgame.triggerJinWooChapter(3)">' + (arc.stage >= 3 ? "✔ Глава III: Встреча Двух Игроков" : "📜 Глава III: Встреча Двух Игроков (День ≥ 30, Мощь 900)") + '</button>' +
+        '<button class="btn ' + (ch4Open ? "btn-gold pulse-alert" : "btn-ghost") + '" style="padding:7px;font-size:11.5px;" ' + (ch4Open ? "" : "disabled") + ' onclick="SL.core.endgame.triggerJinWooChapter(4)">' + (arc.architectCleared ? "🏆 ФИНАЛ ПРОЙДЕН: Владыка Системы" : "🏛 Глава IV (ФИНАЛ): Храм Архитектора (День ≥ 45, Мощь 1 800)") + '</button>' +
       '</div></div>';
 
     // 3. Войны Гильдий

@@ -282,6 +282,12 @@ if (SL.core && SL.core.state) {
       var s = SL.core.state.run, c = s.combat; if (!c) return;
       this.ensureFields(c);
       var e = c.enemy;
+      if (e && e.hp <= 0) {
+        c._v97VicLock = false; c._v97VicLockKey = null;
+        c._v87VictoryQueued = false; c._v87VicLockKey = null;
+        this.onVictory();
+        return;
+      }
       c.guarding = false;
       c.counterReady = false;
       c.shieldPct = 0;
@@ -701,7 +707,7 @@ if (SL.core && SL.core.state) {
       c.turn += 1;
       if (e.brokenTurns <= 0 && (c.turn % 3 === 0 || (c.isBoss && Math.random() < 0.36))) {
         e.charging = true;
-        this.addCLog("warn", "⚠ " + e.telegraph + " (Сбей Стойку или включи 🛡 Глухой щит!)");
+        this.addCLog("warn", "⚠ " + e.telegraph + " (Жми 🛡 Парирование или уклонение!)");
       }
       SL.core.state.saveRun();
       SL.ui.render();

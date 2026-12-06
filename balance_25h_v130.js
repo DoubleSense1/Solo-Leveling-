@@ -79,6 +79,38 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
       return s.bal130.reforgeLevels[itemId] || 0;
     },
 
+    applyReforgeToItem: function(item, slot, s, forcedLv) {
+      if (!item || !item.id || item.id === "w_none" || item.id === "a_none") return item;
+      var lv = (typeof forcedLv === "number") ? forcedLv : this.getReforgeLevel(s || SL.core.state.run, item.id);
+      if (lv <= 0) return item;
+      var mult = 1 + lv * 0.15;
+      var copy = Object.assign({}, item);
+      copy._reforgeLv = lv;
+      copy.name = String(item.name || "").replace(/\s*\[\+\d+\]$/, "") + " [+" + lv + "]";
+      if (slot === "weapon") {
+        copy.atk = Math.round((item.atk || 0) * mult) + lv * 12;
+        copy.crit = (item.crit || 0) + lv;
+        ["bonusStr", "bonusAgi", "bonusVit", "bonusInt", "bonusPer"].forEach(function(k) {
+          if (item[k]) copy[k] = Math.round(item[k] * mult) + lv;
+        });
+      } else if (slot === "armor") {
+        copy.def = Math.round((item.def || 0) * mult) + lv * 10;
+        copy.hp = Math.round((item.hp || 0) * mult) + lv * 45;
+        if (item.mp) copy.mp = Math.round(item.mp * mult) + lv * 15;
+        copy.dodge = (item.dodge || 0) + Math.floor(lv * 0.5);
+      } else if (item.mods && typeof item.mods === "object") {
+        var nm = {};
+        Object.keys(item.mods).forEach(function(k) {
+          var v = item.mods[k];
+          if (typeof v !== "number") { nm[k] = v; return; }
+          if (k === "lifesteal") nm[k] = Number(Math.min(0.22, v + lv * 0.005).toFixed(3));
+          else nm[k] = Math.round(v * mult) + (v > 0 ? Math.max(1, Math.floor(lv * 0.5)) : 0);
+        });
+        copy.mods = nm;
+      }
+      return copy;
+    },
+
     getReforgeCost: function(s, itemId) {
       var lv = this.getReforgeLevel(s, itemId);
       var w = this.getWeather(s);
@@ -197,10 +229,30 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
       var forgeHtml = slots.map(function(sl) {
         var c = SL.core.balance130.getReforgeCost(s, sl.id);
         var valid = sl.id && sl.id !== "w_none" && sl.id !== "a_none";
+        var statDiffHtml = "";
+        if (valid) {
+          var rawObj = sl.key === "weapon"
+            ? (SL.core.state.getAllWeapons().find(function(x) { return x.id === sl.id; }))
+            : (sl.key === "armor"
+              ? (SL.core.state.getAllArmors().find(function(x) { return x.id === sl.id; }))
+              : (SL.core.state.getAllArtifacts().find(function(x) { return x.id === sl.id; })));
+          if (rawObj) {
+            var curIt = SL.core.balance130.applyReforgeToItem(rawObj, sl.key, s, c.lv);
+            var nxtIt = c.lv < 15 ? SL.core.balance130.applyReforgeToItem(rawObj, sl.key, s, c.lv + 1) : curIt;
+            if (sl.key === "weapon") {
+              statDiffHtml = '<div style="font-size:11px;color:#6ee7b7;font-weight:700;">АТК: ' + curIt.atk + (c.lv < 15 ? (' → ' + nxtIt.atk + ' (+' + (nxtIt.atk - curIt.atk) + ')') : ' (MAX)') + ' • Крит: ' + (curIt.crit || 0) + '%' + (c.lv < 15 ? (' → ' + (nxtIt.crit || 0) + '%') : '') + '</div>';
+            } else if (sl.key === "armor") {
+              statDiffHtml = '<div style="font-size:11px;color:#6ee7b7;font-weight:700;">Защ.: ' + curIt.def + (c.lv < 15 ? (' → ' + nxtIt.def) : '') + ' • ОЗ: ' + curIt.hp + (c.lv < 15 ? (' → ' + nxtIt.hp) : ' (MAX)') + '</div>';
+            } else {
+              statDiffHtml = '<div style="font-size:11px;color:#6ee7b7;font-weight:700;">Бонусы: ×' + (1 + c.lv * 0.15).toFixed(2) + (c.lv < 15 ? (' → ×' + (1 + (c.lv + 1) * 0.15).toFixed(2)) : ' (MAX)') + '</div>';
+            }
+          }
+        }
         return '<div class="card row-between" style="font-size:12px;gap:8px;">' +
-          '<div><b>' + sl.label + ':</b> ' + sl.name + (c.lv > 0 ? ' <span class="pill pill-gold">+' + c.lv + '</span>' : '') +
-          (valid ? '<div class="txt-dim">Цена: ' + c.crystals + '💎 • ' + c.gold + '🪙 • ₩' + c.won.toLocaleString("ru-RU") + '</div>' : '') + '</div>' +
-          (valid ? '<button class="btn btn-violet" style="width:auto;padding:6px 10px;font-size:11.5px;" onclick="SL.core.balance130.doReforge(\'' + sl.key + '\')">⚒ +1</button>' : '<span class="txt-dim">—</span>') +
+          '<div><b>' + sl.label + ':</b> ' + sl.name + (c.lv > 0 ? ' <span class="pill pill-gold">+' + c.lv + '/15</span>' : '') +
+          statDiffHtml +
+          (valid && c.lv < 15 ? '<div class="txt-dim">Цена: ' + c.crystals + '💎 • ' + c.gold + '🪙 • ₩' + c.won.toLocaleString("ru-RU") + '</div>' : '') + '</div>' +
+          (valid ? '<button class="btn btn-violet" style="width:auto;padding:6px 10px;font-size:11.5px;" ' + (c.lv >= 15 ? 'disabled' : '') + ' onclick="SL.core.balance130.doReforge(\'' + sl.key + '\')">' + (c.lv >= 15 ? 'MAX' : '⚒ +1') + '</button>' : '<span class="txt-dim">—</span>') +
         '</div>';
       }).join("");
 
@@ -217,8 +269,8 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
       SL.ui.openModal(
         '<div class="stack">' +
           '<div class="sys-title"><span class="txt-gold">[ ⚒ ПЕРЕКОВКА И АЛХИМИЯ БОССОВ ]</span><button class="btn-ghost" style="border:none;cursor:pointer;" onclick="SL.ui.closeModal()">✕</button></div>' +
-          '<div class="card row-between" style="font-size:12px;"><span>💎 Кристаллы Перековки: <b class="txt-accent">' + s.bal130.reforgeCrystals + '</b></span><span>✦ Эссенция Разлома: <b class="txt-gold">' + s.bal130.riftEssence + '</b></span></div>' +
-          '<div style="font-size:13px;font-weight:800;color:#c084fc;">⚒ Боевая Перековка (+5% статов/уровень, до +15)</div>' +
+          '<div class="card row-between" style="font-size:12px;"><span>💎 Кристаллы: <b class="txt-accent">' + s.bal130.reforgeCrystals + '</b> • ✦ ' + s.bal130.riftEssence + '</span><span>⚡ Мощь: <b class="txt-gold">' + SL.core.state.getPowerRating().toLocaleString("ru-RU") + '</b></span></div>' +
+          '<div style="font-size:13px;font-weight:800;color:#c084fc;">⚒ Боевая Перековка (+15% к базовым статам предмета за ур., до +15!)</div>' +
           forgeHtml +
           '<div style="font-size:13px;font-weight:800;color:#fbbf24;margin-top:4px;">🧪 Алхимия (применяется прямо в Бою!)</div>' +
           alchHtml +
@@ -232,20 +284,29 @@ window.SL = window.SL || { data: {}, core: {}, ui: {} };
     return Math.floor(175 * Math.pow(lvl, 1.72) + lvl * 95);
   };
 
+  // Реальное усиление статов предмета напрямую через getWeapon / getArmor / getArtifact!
+  var origGetW140 = SL.core.state.getWeapon;
+  SL.core.state.getWeapon = function() {
+    var w = origGetW140.call(this);
+    return (this.run && w) ? SL.core.balance130.applyReforgeToItem(w, "weapon", this.run) : w;
+  };
+  var origGetA140 = SL.core.state.getArmor;
+  SL.core.state.getArmor = function() {
+    var a = origGetA140.call(this);
+    return (this.run && a) ? SL.core.balance130.applyReforgeToItem(a, "armor", this.run) : a;
+  };
+  var origGetArt140 = SL.core.state.getArtifact;
+  SL.core.state.getArtifact = function(slot) {
+    var art = origGetArt140.call(this, slot);
+    return (this.run && art) ? SL.core.balance130.applyReforgeToItem(art, slot, this.run) : art;
+  };
+
   var origPass130 = SL.core.state.getPassiveTotals;
   SL.core.state.getPassiveTotals = function() {
     var pass = origPass130.call(this);
     var s = this.run;
     if (!s || !pass) return pass;
     SL.core.balance130.ensureFields(s);
-    var rfW = SL.core.balance130.getReforgeLevel(s, s.weaponId);
-    var rfA = SL.core.balance130.getReforgeLevel(s, s.armorId);
-    var rfArt = SL.core.balance130.getReforgeLevel(s, s.ringId) +
-                SL.core.balance130.getReforgeLevel(s, s.amuletId) +
-                SL.core.balance130.getReforgeLevel(s, s.runeId);
-    if (rfW > 0) { pass.atkPct = (pass.atkPct || 0) + rfW * 5; pass.crit = (pass.crit || 0) + Math.floor(rfW * 0.6); }
-    if (rfA > 0) { pass.hpPct = (pass.hpPct || 0) + rfA * 5; pass.def = (pass.def || 0) + rfA * 18; }
-    if (rfArt > 0) { pass.magicPct = (pass.magicPct || 0) + rfArt * 3; pass.atkPct = (pass.atkPct || 0) + rfArt * 2; }
     if (s.endgame130 && s.endgame130.ngPlusLevel > 0) {
       var ng = s.endgame130.ngPlusLevel;
       pass.atkPct = (pass.atkPct || 0) + ng * 14;

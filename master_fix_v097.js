@@ -214,8 +214,10 @@ SL.core.stability97 = {
     var s = SL.core.state.run, c = s ? s.combat : null;
     if (!s || !c) return;
     if (s.hp <= 0 || (SL.core.combat3 && SL.core.combat3._pendingDefeat)) return;
-    if (c._v97VicLock) return;
+    var curEnKey = c.enemy ? ((c.enemy.id || c.enemy.name || "e") + "_" + (c.shadowWaveIdx || 0) + "_" + (c.pantheonPhase2Done ? 2 : 1)) : "none";
+    if (c._v97VicLock && c._v97VicLockKey === curEnKey) return;
     c._v97VicLock = true;
+    c._v97VicLockKey = curEnKey;
     return origVic97.call(this);
   };
 

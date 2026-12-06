@@ -551,6 +551,11 @@ SL.core.jinwooArmy = {
       var nextEnemy = c.shadowWaves[c.shadowWaveIdx];
       c.enemy = nextEnemy;
       c.turn = 1;
+      c._v97VicLock = false;
+      c._v97VicLockKey = null;
+      c._v87VictoryQueued = false;
+      c._v87VicLockKey = null;
+      c._crysAwarded130 = false;
       // Короткая передышка между волнами теней (+12% HP и +18% MP, чтобы не сгореть по мане)
       var bHp = Math.floor(s.maxHp * 0.12), bMp = Math.floor(s.maxMp * 0.18);
       s.hp = Math.min(s.maxHp, s.hp + bHp);

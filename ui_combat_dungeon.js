@@ -15,25 +15,25 @@ if (SL.core && SL.core.state) {
 (function() {
   if (SL.core.dungeons && SL.core.dungeons.RANK_SCALES) {
     SL.core.dungeons.RANK_SCALES = {
-      E:  { mobHp: 62,    mobAtk: 12,   mobDef: 3,   mobGold: 24,    mobExp: 30,    mobSt: 1,   mbHp: 195,    mbAtk: 21,   mbDef: 7,   bHp: 280,    bAtk: 24,   bDef: 9,    bGold: 95,    bExp: 105,   bSt: 6 },
-      D:  { mobHp: 175,   mobAtk: 29,   mobDef: 10,  mobGold: 66,    mobExp: 82,    mobSt: 2,   mbHp: 560,    mbAtk: 48,   mbDef: 18,  bHp: 850,    bAtk: 54,   bDef: 22,   bGold: 270,   bExp: 265,   bSt: 14 },
-      C:  { mobHp: 480,   mobAtk: 66,   mobDef: 24,  mobGold: 180,   mobExp: 205,   mobSt: 5,   mbHp: 1500,   mbAtk: 108,  mbDef: 42,  bHp: 2350,   bAtk: 122,  bDef: 50,   bGold: 760,   bExp: 660,   bSt: 30 },
-      B:  { mobHp: 1250,  mobAtk: 140,  mobDef: 54,  mobGold: 470,   mobExp: 490,   mobSt: 10,  mbHp: 3800,   mbAtk: 220,  mbDef: 88,  bHp: 6000,   bAtk: 255,  bDef: 105,  bGold: 2050,  bExp: 1580,  bSt: 66 },
-      A:  { mobHp: 3200,  mobAtk: 275,  mobDef: 110, mobGold: 1280,  mobExp: 1160,  mobSt: 22,  mbHp: 9400,   mbAtk: 420,  mbDef: 175, bHp: 15200,  bAtk: 490,  bDef: 210,  bGold: 5600,  bExp: 3900,  bSt: 150 },
-      S:  { mobHp: 8400,  mobAtk: 545,  mobDef: 220, mobGold: 3900,  mobExp: 2900,  mobSt: 50,  mbHp: 23500,  mbAtk: 820,  mbDef: 340, bHp: 38500,  bAtk: 960,  bDef: 410,  bGold: 17500, bExp: 9800,  bSt: 360 },
-      SS: { mobHp: 22000, mobAtk: 1060, mobDef: 430, mobGold: 12800, mobExp: 7600,  mobSt: 125, mbHp: 60000,  mbAtk: 1560, mbDef: 650, bHp: 98000,  bAtk: 1820, bDef: 780,  bGold: 58000, bExp: 28000, bSt: 960 }
+      E:  { mobHp: 70,    mobAtk: 13,   mobDef: 4,    mobGold: 26,    mobExp: 32,    mobSt: 1,   mbHp: 220,    mbAtk: 23,   mbDef: 8,    bHp: 320,     bAtk: 26,   bDef: 10,   bGold: 105,   bExp: 115,   bSt: 6 },
+      D:  { mobHp: 220,   mobAtk: 34,   mobDef: 12,   mobGold: 75,    mobExp: 90,    mobSt: 2,   mbHp: 720,    mbAtk: 56,   mbDef: 22,   bHp: 1100,    bAtk: 64,   bDef: 28,   bGold: 310,   bExp: 290,   bSt: 15 },
+      C:  { mobHp: 780,   mobAtk: 88,   mobDef: 34,   mobGold: 220,   mobExp: 230,   mobSt: 6,   mbHp: 2500,   mbAtk: 145,  mbDef: 58,   bHp: 4200,    bAtk: 172,  bDef: 72,   bGold: 920,   bExp: 740,   bSt: 34 },
+      B:  { mobHp: 2500,  mobAtk: 210,  mobDef: 82,   mobGold: 590,   mobExp: 560,   mobSt: 12,  mbHp: 7900,   mbAtk: 340,  mbDef: 138,  bHp: 13500,   bAtk: 410,  bDef: 175,  bGold: 2550,  bExp: 1800,  bSt: 76 },
+      A:  { mobHp: 7500,  mobAtk: 470,  mobDef: 195,  mobGold: 1650,  mobExp: 1350,  mobSt: 26,  mbHp: 24000,  mbAtk: 760,  mbDef: 320,  bHp: 42000,   bAtk: 920,  bDef: 410,  bGold: 7200,  bExp: 4500,  bSt: 175 },
+      S:  { mobHp: 22000, mobAtk: 1080, mobDef: 450,  mobGold: 5200,  mobExp: 3400,  mobSt: 60,  mbHp: 70000,  mbAtk: 1750, mbDef: 740,  bHp: 125000,  bAtk: 2150, bDef: 940,  bGold: 23500, bExp: 11500, bSt: 420 },
+      SS: { mobHp: 62000, mobAtk: 2350, mobDef: 980,  mobGold: 17500, mobExp: 9200,  mobSt: 150, mbHp: 195000, mbAtk: 3800, mbDef: 1650, bHp: 340000,  bAtk: 4700, bDef: 2100, bGold: 78000, bExp: 34000, bSt: 1150 }
     };
   }
 
   if (SL.data.honestHordeConfig) {
     SL.data.honestHordeConfig = {
-      E:  { minCount: 2,  maxCount: 5,  unitHpBase: 40,    atkPerRank: 1.04 },
-      D:  { minCount: 4,  maxCount: 8,  unitHpBase: 105,   atkPerRank: 1.10 },
-      C:  { minCount: 6,  maxCount: 12, unitHpBase: 255,   atkPerRank: 1.16 },
-      B:  { minCount: 8,  maxCount: 16, unitHpBase: 580,   atkPerRank: 1.22 },
-      A:  { minCount: 10, maxCount: 22, unitHpBase: 1320,  atkPerRank: 1.28 },
-      S:  { minCount: 14, maxCount: 30, unitHpBase: 3050,  atkPerRank: 1.35 },
-      SS: { minCount: 18, maxCount: 40, unitHpBase: 7000,  atkPerRank: 1.42 }
+      E:  { minCount: 2,  maxCount: 5,  unitHpBase: 44,    atkPerRank: 1.04 },
+      D:  { minCount: 4,  maxCount: 8,  unitHpBase: 130,   atkPerRank: 1.10 },
+      C:  { minCount: 6,  maxCount: 12, unitHpBase: 360,   atkPerRank: 1.16 },
+      B:  { minCount: 8,  maxCount: 16, unitHpBase: 980,   atkPerRank: 1.22 },
+      A:  { minCount: 10, maxCount: 22, unitHpBase: 2650,  atkPerRank: 1.28 },
+      S:  { minCount: 14, maxCount: 30, unitHpBase: 7200,  atkPerRank: 1.35 },
+      SS: { minCount: 18, maxCount: 40, unitHpBase: 18500, atkPerRank: 1.42 }
     };
   }
 
@@ -73,11 +73,13 @@ if (SL.core && SL.core.state) {
     var adaptiveHpFloor = 0;
     if (s && g && !g.isCrisis && gateRankIdx >= myRankIdx) {
       var wAtk = SL.core.state.getWeapon().atk || 0;
-      var estPlayerHit = Math.max(20, (Math.max(s.stats.str, s.stats.int, s.stats.agi) * 1.9 + wAtk) * 1.45);
+      var passF = SL.core.state.getPassiveTotals ? SL.core.state.getPassiveTotals() : { atkPct: 0, magicPct: 0 };
+      var dmgBonusM = 1 + Math.max(passF.atkPct || 0, passF.magicPct || 0) / 100;
+      var estPlayerHit = Math.max(20, (Math.max(s.stats.str, s.stats.int, s.stats.agi) * 1.9 + wAtk) * dmgBonusM * 1.95);
       var estAlliesHit = 0;
       squad.forEach(function(m) { estAlliesHit += Math.max(8, (m.atk || 12) * 0.85); });
-      var targetTurns = isBoss ? 5.0 : (template.isMiniboss ? 3.8 : 2.6);
-      adaptiveHpFloor = Math.round((estPlayerHit + estAlliesHit) * targetTurns * Math.min(1.35, diff.hpMult || 1));
+      var targetTurns = isBoss ? 5.5 : (template.isMiniboss ? 4.0 : 2.8);
+      adaptiveHpFloor = Math.round((estPlayerHit + estAlliesHit) * targetTurns * Math.min(1.45, diff.hpMult || 1));
     }
 
     var enemy = Object.assign({}, template);

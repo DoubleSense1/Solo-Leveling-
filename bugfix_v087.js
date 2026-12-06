@@ -20,8 +20,10 @@ if (SL.core && SL.core.state) {
     var s = SL.core.state.run, c = s ? s.combat : null;
     if (!s || !c) return origVic87.call(this);
     if (s.hp <= 0 || (SL.core.combat3 && SL.core.combat3._pendingDefeat)) return;
-    if (c._v87VictoryQueued) return;
+    var curEnKey87 = c.enemy ? ((c.enemy.id || c.enemy.name || "e") + "_" + (c.shadowWaveIdx || 0) + "_" + (c.pantheonPhase2Done ? 2 : 1)) : "none";
+    if (c._v87VictoryQueued && c._v87VicLockKey === curEnKey87) return;
     c._v87VictoryQueued = true;
+    c._v87VicLockKey = curEnKey87;
 
     var wasArena = (c.mode === "guild_arena");
     var gwMode = (s.guildWarState && s.guildWarState.arenaSponsorMode) ? s.guildWarState.arenaSponsorMode : "none";
